@@ -149,7 +149,7 @@ function news(n) {
   if (n.starts) { last = n.starts; flow.starts(last); if (last.error) say(`The shell says: ${last.error}.`); return; }
   if (n.ended) { screen.write('\r\n'); say('You closed the shell, so a new one started.'); return; }
   flow.event(n);
-  if ('raw' in n) { raw = n.raw; mode.textContent = raw ? 'the shell reads every key' : 'a program is running'; if (raw && last) done(); }
+  if ('raw' in n) { raw = n.raw; mode.textContent = raw ? 'the shell reads every key' : 'a program is running'; if (raw && last) done(); greet(); }
 }
 function done() {
   const d = last, programs = flow.stages.filter(s => s.pid), pipes = flow.pipes.length; last = null; if (d.error || !d.stages.length) return;
@@ -160,6 +160,12 @@ function done() {
   else if (programs.length && d.stages.some(s => s.builtin)) say(`The shell runs ${d.stages.find(s => s.builtin).words[0]} itself and starts ${programs.length === 1 ? 'one program' : programs.length + ' programs'} for the rest.`);
   else if (programs.length > 1) say(`${programs.length} programs ran at the same time, connected by ${plural(pipes, 'pipe')}.`);
   else if (!programs.length) say(`${d.stages.at(-1).words[0] || 'This'} needed no new program. The shell did it itself.`); else say('One program ran, and the shell waited for it.');
+}
+// the first command runs by itself, as soon as the shell is there. On a slow connection that takes a while
+let opened = 0, greeting = 0;
+function greet() {
+  if (greeting || !raw || !visible || used) return;
+  greeting = setTimeout(() => { greeting = 0; if (raw && visible && !used) { used = true; type('sort drinks.txt | uniq -c | sort -rn\r'); } }, Math.max(300, opened + 1100 - performance.now()));
 }
 const send = k => worker?.postMessage({ keys: k }), clear = () => { keys.value = before = KEEP; };
 function measure() {
@@ -250,7 +256,8 @@ function show() { if (visible) { measure(); drawRandom(); drawJobs(performance.n
 function turn(page) {
   const now = page === 'shell'; if (now === visible) return; visible = now; if (!now) { clearTimeout(typing); return; }
   $('shell').scrollTop = 0; frames = 0; requestAnimationFrame(paint);
-  if (!worker) { worker = Computer(news); clear(); labStart().postMessage({ cut: ['echo $USER|rev', 'echo "$USER|rev"', "echo '$USER|rev'"] }); setTimeout(() => { if (visible && !used && raw) type('sort drinks.txt | uniq -c | sort -rn\r'); }, 1100); }
+  if (!worker) { worker = Computer(news); clear(); labStart().postMessage({ cut: ['echo $USER|rev', 'echo "$USER|rev"', "echo '$USER|rev'"] }); opened = performance.now(); }
+  greet();
   show();
 }
 new ResizeObserver(show).observe($('shell').querySelector('.body')); Promise.race([document.fonts.load('16px "Cascadia Mono"').catch(() => {}), nap(2000)]).then(() => { lettered = true; show(); }); // the width of a letter is only known with the right font
