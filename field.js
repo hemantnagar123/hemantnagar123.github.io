@@ -6,7 +6,7 @@ for (let i = 0; i < N; i++) { const a = Math.random() * TAU, r = .5 + Math.rando
 let shape = null, wanted = '', since = 9, cx = 0, cy = 0, sc = .4, goal = [0, 0, .4], level = 0, want = 1, clock = 0, prog, vao, vbo;
 
 const VS = `#version 300 es
-in vec4 a;in float b;uniform float K,U;out float l,t;void main(){l=a.w;t=b;gl_Position=vec4(a.x/K*2.,a.y*2.,0.,1.);gl_PointSize=max(1.,a.z*U);}`;
+in vec4 a;in float b;uniform float K,U,B;uniform vec2 X;out float l,t;void main(){l=a.w*(1.-smoothstep(B-.1,B,distance(a.xy,X)));t=b;gl_Position=vec4(a.x/K*2.,a.y*2.,0.,1.);gl_PointSize=max(1.,a.z*U);}`;
 const FS = `#version 300 es
 precision highp float;in float l,t;out vec4 o;void main(){float d=length(gl_PointCoord-.5)*2.;float k=smoothstep(1.,.15,d);
 vec3 c=mix(vec3(1.),vec3(.56,.80,1.),smoothstep(0.,.5,t));c=mix(c,vec3(.13,.50,1.),smoothstep(.5,1.,t));c=mix(c,vec3(1.,.16,.12),smoothstep(1.,1.5,t));o=vec4(c*k*l,0.);}`;
@@ -14,7 +14,11 @@ vec3 c=mix(vec3(1.),vec3(.56,.80,1.),smoothstep(0.,.5,t));c=mix(c,vec3(.13,.50,1
 // a picture is a list of points: x, y, z, colour (0 white, 0.5 pale blue, 1 blue, 1.5 red), light
 const points = list => { const d = new Float32Array(list.length * 5); list.forEach((p, i) => d.set(p, i * 5)); return { d, n: list.length }; };
 const ball = r => { const a = Math.random() * TAU, z = Math.random() * 2 - 1, s = Math.sqrt(1 - z * z) * r; return [Math.cos(a) * s, Math.sin(a) * s, z * r]; };
-const json = u => fetch(u).then(r => { if (!r.ok) throw Error(u); return r.json(); });
+// a file that does not arrive is asked for again, three times
+async function load(u, kind) {
+  for (let wait = 400; ; wait *= 3) try { const r = await fetch(u); if (!r.ok) throw Error(u); return await r[kind](); } catch (e) { if (wait > 4000) throw e; await new Promise(r => setTimeout(r, wait)); }
+}
+const json = u => load(u, 'json');
 function ink(w, h, draw, many = 9000) { // draws something and picks points from the bright parts
   const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); draw(g);
   const p = g.getImageData(0, 0, w, h).data, lit = [], list = [];
@@ -66,11 +70,11 @@ const makers = {
 };
 const heard = {};
 function voices(key) { // the sound of one recording: moment, pitch, loudness, language
-  return heard[key] ??= fetch(`translation/${key}.bin`).then(r => { if (!r.ok) throw Error(key); return r.arrayBuffer(); }).then(b => {
+  return heard[key] ??= load(`translation/${key}.bin`, 'arrayBuffer').then(b => {
     const r = new Uint16Array(b), n = r.length / 3, v = { n, t: new Float32Array(n), f: new Float32Array(n), e: new Float32Array(n), lang: new Uint8Array(n) };
     for (let i = 0; i < n; i++) { v.t[i] = r[i * 3] / 2000; v.f[i] = r[i * 3 + 1] / 65535; v.e[i] = r[i * 3 + 2] / 65535; v.lang[i] = r[i * 3 + 2] & 1; }
     return v;
-  });
+  }).catch(e => { delete heard[key]; throw e; });
 }
 const ready = {};
 function picture(p) {
@@ -79,7 +83,7 @@ function picture(p) {
     if (makers[p.picture]) return makers[p.picture]();
     if (!p.picture) return letter(p.name);
     const im = new Image(); im.src = p.picture; await im.decode(); const h = Math.round(700 * im.height / im.width); return ink(700, h, g => g.drawImage(im, 0, 0, 700, h), 14000);
-  })().catch(() => letter(p.name));
+  })().catch(() => { delete ready[key]; return letter(p.name); }); // the first letter stands in, and the next visit tries again
 }
 function show(p) { const key = wanted = p.picture || p.name; want = 1; if (since > .3) since = 0; picture(p).then(s => { if (wanted === key) shape = s; }); }
 function play(s) { wanted = 'own'; want = 1; shape = s; since = .3; }       // a page brings its own points
@@ -113,12 +117,13 @@ function step(dt) {
 function draw(z) {
   if (!shape || level < .004) return;
   if (!prog) {
-    prog = make(VS, FS); gl.bindAttribLocation(prog.p, 1, 'b'); gl.linkProgram(prog.p); prog.u = { K: gl.getUniformLocation(prog.p, 'K'), U: gl.getUniformLocation(prog.p, 'U'), a: gl.getAttribLocation(prog.p, 'a'), b: gl.getAttribLocation(prog.p, 'b') };
+    prog = make(VS, FS); gl.bindAttribLocation(prog.p, 1, 'b'); gl.linkProgram(prog.p); prog.u = { K: gl.getUniformLocation(prog.p, 'K'), U: gl.getUniformLocation(prog.p, 'U'), B: gl.getUniformLocation(prog.p, 'B'), X: gl.getUniformLocation(prog.p, 'X'), a: gl.getAttribLocation(prog.p, 'a'), b: gl.getAttribLocation(prog.p, 'b') };
     vao = gl.createVertexArray(); gl.bindVertexArray(vao); vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, buf.byteLength, gl.DYNAMIC_DRAW);
     gl.enableVertexAttribArray(prog.u.a); gl.vertexAttribPointer(prog.u.a, 4, gl.FLOAT, false, 20, 0); gl.enableVertexAttribArray(prog.u.b); gl.vertexAttribPointer(prog.u.b, 1, gl.FLOAT, false, 20, 16);
   }
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.useProgram(prog.p); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferSubData(gl.ARRAY_BUFFER, 0, buf);
-  gl.uniform1f(prog.u.K, asp); gl.uniform1f(prog.u.U, cv.height / 720); gl.drawArrays(gl.POINTS, 0, N);
+  gl.uniform1f(prog.u.K, asp); gl.uniform1f(prog.u.U, cv.height / 720); gl.uniform2f(prog.u.X, ...shot); gl.uniform1f(prog.u.B, Dust.on || blast === FULL ? 99 : blast); // the light is only inside the dark circle, also while it opens and closes
+  gl.drawArrays(gl.POINTS, 0, N);
 }
 return { many: N, glow: v => { if (wanted !== 'rest') want = Math.max(0, Math.min(1, v)); }, show, play, rest, step, draw, voices, picture, o, at: (x, y, s) => { goal = [x, y, s]; }, get busy() { return want > 0 || level > .004; }, get spot() { return [cx, cy, level]; } };
 })();
