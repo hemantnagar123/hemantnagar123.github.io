@@ -210,7 +210,7 @@ go run ./cmd/atlas</pre><button type="button" class="copy">Copy</button></div>
       <ul class="card" id="phrases"><li><q>I can take this</q><span></span></li><li><q>I can take a look</q><span></span></li><li><q>I’m working on it</q><span></span></li><li><q>I’m no longer working on it</q><span></span></li><li><q>You can take this one</q><span></span></li></ul>
     </div>
     <div class="duo">
-      <div><h4>Pull requests that GitHub doesn’t link</h4><p>GitHub connects a pull request to an issue only for some words, and only if it goes to the main branch. “Addresses #42” is not enough. In my checks, 10 of the 11 wrong labels had such a missed pull request, so the finder now searches their text too.</p></div>
+      <div><h4>Pull requests that GitHub doesn’t link</h4><p>GitHub connects a pull request to an issue only for some words, and only if it goes to the main branch. “Addresses #42” is not enough. In a test of 120 issues, 11 of the 12 wrong labels had such a missed pull request, so the finder now searches their text too.</p></div>
       <div><h4>GitHub’s hourly limit</h4><p>There are too many projects to read at once. They wait in a queue in the database, and those that waited longest go first. If a run stops early, the next one carries on from there.</p></div>
       <div><h4>Commands that don’t exist</h4><p>A language model can invent a command that looks right. So every command in an answer is compared with the docs, word for word. If it isn’t there, the website tells you to check it.</p></div>
       <div><h4>Orders hidden in the docs</h4><p>Strangers write those docs, and a page could try to give the model orders. The model has no tools and is told to treat the text only as information.</p></div>
@@ -227,7 +227,7 @@ go run ./cmd/atlas</pre><button type="button" class="copy">Copy</button></div>
         <figcaption>Longer is better. The questions are about Go and Python projects.</figcaption></figure>
     </div>
     <div class="duo">
-      <div><h4>109 of 120 were really free</h4><p>I checked 120 issues that the website called free, in six languages. The rule for merged pull requests came after that, because five of the wrong ones needed it.</p></div>
+      <div><h4>108 of 120 were really free</h4><p>That was a test of 120 issues that the website called free, in six languages. The rule for merged pull requests came after that test.</p></div>
       <div><h4>It checks itself</h4><p>The collector remembers every label it gave. If it later finds an older claim or pull request, the label was wrong, and a report counts it for each language.</p></div>
     </div>
   </section>
@@ -240,6 +240,7 @@ cd first-pr-finder
 docker compose up -d --wait
 go run ./cmd/migrate
 go run ./cmd/collector
+go run ./cmd/measure
 go run ./cmd/api</pre><button type="button" class="copy">Copy</button></div>
   </section>
   </div>

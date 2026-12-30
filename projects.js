@@ -18,7 +18,7 @@ const projects = [
     open: 'Try Atlas in your browser', code: 'https://github.com/hemantnagar123/atlas' },
   { name: 'First PR Finder', kanji: '初回貢献', page: 'finder', year: 2026, picture: 'branch',
     text: 'A website that finds open-source issues nobody has taken yet, in projects that reply to newcomers.',
-    facts: [['Size', '39,521 beginner issues in 7 languages. 22,962 of them were free on 30 December 2026.'], ['Quality', 'I checked 120 issues that it called free, and 109 really were.'], ['Docs', 'Answers questions about a project from its docs. The search found the right section for 88 of 100 test questions.'], ['Built with', 'Go, Postgres with pgvector, and GitHub Actions']],
+    facts: [['Size', '39,521 beginner issues in 7 languages. 22,962 of them were free on 30 December 2026.'], ['Quality', 'In a test of 120 issues that it called free, 108 really were.'], ['Docs', 'Answers questions about a project from its docs. The search found the right section for 88 of 100 test questions.'], ['Built with', 'Go, Postgres with pgvector, and GitHub Actions']],
     open: 'Try its rules in your browser', site: 'https://first-pr-finder.onrender.com', code: 'https://github.com/hemantnagar123/first-pr-finder' },
   { name: 'Redis, rewound', kanji: '時間遡行', page: 'redis', year: 2026, picture: 'redis',
     text: 'A Redis-compatible database that can go back to an earlier moment and bring a deleted key with it.',
