@@ -1,6 +1,6 @@
 // Runs the shell away from the page. Keys go in, and a list of everything that happened comes out.
 importScripts('shell-os.js'); globalThis.fs = OS.fs; globalThis.process = OS.process; globalThis.tty = OS.tty;
-importScripts('atlas/wasm_exec.js');
+importScripts('atlas/wasm_exec.js', 'big.js');
 let news = [], timer = 0, looking = 0, up = false;
 const flush = () => { timer = 0; postMessage({ news }); news = []; };
 const tell = n => { news.push(n); timer ||= setTimeout(flush, 0); };
@@ -13,8 +13,7 @@ Object.defineProperties(OS.tty, { cols: { get: () => { tell({ cols: size[0], row
 globalThis.shellStarts = line => tell({ starts: JSON.parse(line) });
 
 const ready = (async () => {
-  const r = await fetch('shell/engine.bin'); if (!r.ok) throw Error('the shell did not load');
-  const code = await WebAssembly.compile(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+  const code = await WebAssembly.compile(await big('shell/engine.bin'));
   await known;
   (async () => {
     for (;;) { // "exit" ends the shell. then a new one starts

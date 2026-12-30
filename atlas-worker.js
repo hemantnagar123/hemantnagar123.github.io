@@ -1,13 +1,5 @@
 // Runs Atlas away from the page, so that the page never waits for it. Keys go in, lines of the screen come out.
-importScripts('atlas/wasm_exec.js');
-const unzip = blob => new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-async function get(name, done) {
-  const r = await fetch('atlas/' + name);
-  if (!r.ok) throw Error(name + ' did not load');
-  const parts = [], reader = r.body.getReader();
-  for (;;) { const { done: end, value } = await reader.read(); if (end) break; parts.push(value); done(value.length); }
-  return new Blob(parts);
-}
+importScripts('atlas/wasm_exec.js', 'big.js');
 const TOTAL = 5213097; // size of both files together, for the progress number
 let got = 0, shown = [], timer = 0, up = false;
 const step = n => postMessage({ part: Math.min(.99, (got += n) / TOTAL) });
@@ -18,7 +10,7 @@ function draw(all) { // only lines that changed are sent
   shown = lines; if (rows.length) postMessage({ rows, many: lines.length, state: atlasState() });
 }
 const ready = (async () => {
-  const [code, index, map] = await Promise.all([get('engine.bin', step).then(unzip), get('index.bin', step).then(unzip), fetch('atlas/map.json').then(r => r.text())]);
+  const [code, index, map] = await Promise.all([big('atlas/engine.bin', step), big('atlas/index.bin', step), fetch('atlas/map.json').then(r => r.text())]);
   const go = new Go(), { instance } = await WebAssembly.instantiate(code, go.importObject);
   go.run(instance);
   const problem = atlasLoad(new Uint8Array(index), map, url => postMessage({ url }));

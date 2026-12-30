@@ -12,4 +12,6 @@ python serve.py 8081
 
 Then go to http://127.0.0.1:8081.
 
+The big files of the demos are loaded from jsDelivr, because GitHub Pages can be slow. If that fails, the site uses its own copy. `big.js` does that, and checks every file first.
+
 To add a project, copy a block in `projects.js` and change it.

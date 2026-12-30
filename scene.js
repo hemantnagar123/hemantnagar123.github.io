@@ -130,7 +130,7 @@ $('bar').addEventListener('click',e=>{const a=e.target.closest('nav a');if(!a||a
 $('leave').onclick=e=>{e.preventDefault();home()};addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented||!fired)return;if(open)location.hash='projects';else home()});
 let lit=false,dark=0,dusk=false,deep=false,other=1;
 // lit: the white light of the blast is still there. dark goes from 0 to 1 when the cursor swallows it
-let last=0,T=0,slow=0,still=0;
+let last=0,T=0,slow=0,still=0,settled=false; // settled: the page covers the picture with the same colour
 function frame(now){const dt=Math.min(.05,(now-last)/1000||.016),raw=now-last;last=now;T+=calm?0:dt;
  pos.vx=(mouse.x-pos.x)*(1-Math.exp(-dt*22));pos.vy=(mouse.y-pos.y)*(1-Math.exp(-dt*22));pos.x+=pos.vx;pos.y+=pos.vy;
  const sp=Math.min(1.3,Math.hypot(pos.vx,pos.vy)/26);core.style.transform=`translate(${pos.x}px,${pos.y}px) rotate(${Math.atan2(pos.vy,pos.vx)}rad) scale(${1+sp},${1/(1+sp*.7)}) scale(${1-charge*.9})`;
@@ -146,7 +146,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000||.016),raw=now-last;la
  if(dusk!==dark>.4){dusk=!dusk;B.toggle('void',dusk)}
  if(fired&&!open&&!lit&&dark>.85)List.step(dt);if(Dust.on){if(fired)Dust.end();else Dust.step(Math.min(raw/1000||0,.12))}if(Dust.on||B.contains('fired')&&dark>.85)Field.step(dt);
  // a page has a plain background. while nothing moves on it, the picture stays as it is
- still=open&&blast===FULL&&dark>=1&&!wave&&!Field.busy?still+1:0;if(still>3){requestAnimationFrame(frame);return}
+ still=open&&blast===FULL&&dark>=1&&!wave&&!Field.busy?still+1:0;if(settled!==still>3){settled=!settled;B.toggle('settled',settled)}if(still>3){requestAnimationFrame(frame);return}
  move(dt);
  Speed.add(raw);
  if(blast<FULL-.01){gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.viewport(0,0,aw,ah);gl.bindVertexArray(vao);gl.useProgram(prog.a.p);let u=prog.a.u;

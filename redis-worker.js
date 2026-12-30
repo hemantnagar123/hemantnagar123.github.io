@@ -1,5 +1,5 @@
 // Runs the real Redis server away from the page. It has its own disk in memory, and the shop's log is on it from the start.
-importScripts('redis-disk.js', 'atlas/wasm_exec.js');
+importScripts('redis-disk.js', 'atlas/wasm_exec.js', 'big.js');
 const LOG = '/shop/appendonly.aof', SIZE = 3300000; // about the size of the engine, for the progress number
 const bytes = s => new TextEncoder().encode(s).length, line = a => `*${a.length}\r\n` + a.map(x => `$${bytes(String(x))}\r\n${x}\r\n`).join('');
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -28,10 +28,7 @@ async function since() { // sends all changes that the page does not know yet, e
   }
 }
 async function load() {
-  const r = await fetch('redis/engine.bin'); if (!r.ok) throw Error('the engine did not load');
-  const parts = [], reader = r.body.getReader(); let got = 0;
-  for (;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); postMessage({ part: Math.min(.99, (got += value.length) / SIZE) }); }
-  const code = await new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), go = new Go();
+  let got = 0; const code = await big('redis/engine.bin', n => postMessage({ part: Math.min(.99, (got += n) / SIZE) })), go = new Go();
   const up = new Promise(done => { self.redisReady = done; }), { instance } = await WebAssembly.instantiate(code, go.importObject);
   go.run(instance); await up;
   Disk.put(LOG, story()); await start('/shop', 'everysec'); await since();
