@@ -5,16 +5,21 @@
 //   page     the id of its page on this site, with the year it was made, or
 //   link     an address, if it has no page here
 //   open     the words on the button to its page
+//   site     the address of the live website, if there is one
 //   code     the address of its code
-//   picture  atlas, redis, shell, voices or cells, or the name of a PNG with a bright shape on a black background.
+//   picture  atlas, branch, redis, shell, voices or cells, or the name of a PNG with a bright shape on a black background.
 //            Leave it out and the first letter of the name is used.
 //   kanji    a few Japanese characters for its page, if you like
-// The kanji mean: full-text search, going back in time, interactive terminal, simultaneous interpreting, cell separation.
+// The kanji mean: full-text search, first contribution, going back in time, interactive terminal, simultaneous interpreting, cell separation.
 const projects = [
   { name: 'Atlas', kanji: '全文検索', page: 'atlas', year: 2026, picture: 'atlas',
     text: 'A search engine for documentation that works offline. It crawls a site, builds its own index and searches it from the terminal.',
     facts: [['Speed', '0.17 ms a search on 513 real pages. SQLite takes 0.60 ms.'], ['Quality', '0.440 on the public Cranfield test, against 0.436 for SQLite.'], ['Safety', '16,657 damaged index files, and none of them crashed it.'], ['Built with', 'Go, standard library only']],
     open: 'Try Atlas in your browser', code: 'https://github.com/hemantnagar123/atlas' },
+  { name: 'First PR Finder', kanji: '初回貢献', page: 'finder', year: 2026, picture: 'branch',
+    text: 'A website that finds open-source issues nobody has taken yet, in projects that reply to newcomers.',
+    facts: [['Size', '39,521 beginner issues in 7 languages. 22,962 of them were free on 30 December 2026.'], ['Quality', 'I checked 120 issues that it called free, and 109 really were.'], ['Docs', 'Answers questions about a project from its docs. The search found the right section for 88 of 100 test questions.'], ['Built with', 'Go, Postgres with pgvector, and GitHub Actions']],
+    open: 'Try its rules in your browser', site: 'https://first-pr-finder.onrender.com', code: 'https://github.com/hemantnagar123/first-pr-finder' },
   { name: 'Redis, rewound', kanji: '時間遡行', page: 'redis', year: 2026, picture: 'redis',
     text: 'A Redis-compatible database that can go back to an earlier moment and bring a deleted key with it.',
     facts: [['Size', '71 commands, replication, transactions and a job queue. Works with redis-cli.'], ['Speed', 'More than 100,000 SETs per second with pipelining, on my laptop.'], ['Safety', 'Killed 25 times while rewriting its log. No confirmed write was lost.'], ['Built with', 'Go, standard library only, and Docker']],

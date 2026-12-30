@@ -38,6 +38,22 @@ const makers = {
     while (list.length < 15000) { const i = Math.random() * pages.length | 0, l = pages[i].l, j = l[Math.random() * l.length | 0]; if (j === undefined) continue; const t = Math.random(); list.push([pages[i].x + (pages[j].x - pages[i].x) * t, pages[i].y + (pages[j].y - pages[i].y) * t, z[i] + (z[j] - z[i]) * t, .85, .26]); }
     return points(list);
   },
+  // a project and its branches. The red ones are taken and stop. The bright one is yours: it comes back into the main line
+  branch: () => {
+    const list = [], ways = [], ease = k => k * k * (3 - 2 * k), base = -.12;
+    const way = (from, to, y, back, z, tone, light, knots) => ways.push({ from, to, y, back, z, tone, light, knots });
+    way(-1, 1, 0, 0, 0, .5, .5, [-.9, -.68, -.42, -.12, .2, .46, .72, .94]); way(-.68, .72, .52, .3, .22, 1, .95, [-.3, -.04, .22]);
+    way(-.42, .5, -.34, 0, -.25, 1.5, .4, [-.08, .2, .5]); way(-.12, .86, -.6, 0, -.42, 1.5, .34, [.3, .58, .86]); way(-.9, -.1, .26, 0, -.3, 1.5, .34, [-.56, -.32, -.1]);
+    const bend = .3, high = (w, x) => w.y * ease(Math.min(1, (x - w.from) / bend)) * (w.back ? ease(Math.min(1, (w.to - x) / w.back)) : 1), deep = (w, x) => w.z * (w.y ? high(w, x) / w.y : 0);
+    ways.forEach((w, i) => {
+      for (let k = i === 1 ? 3600 : i ? 1100 : 2600; k; k--) { const x = w.from + Math.random() * (w.to - w.from), [a, b, c] = ball(i === 1 ? .012 : .008); list.push([x + a, base + high(w, x) + b, deep(w, x) + c, w.tone, w.light]); }
+      for (const x of w.knots) for (let k = i === 1 ? 620 : 300; k; k--) { const [a, b, c] = ball(i === 1 ? .046 : .034); list.push([x + a, base + high(w, x) + b, deep(w, x) + c, i === 1 ? .1 : w.tone, i > 1 ? .55 : .9]); }
+    });
+    for (let i = list.length - 1; i; i--) { const j = Math.random() * (i + 1) | 0; [list[i], list[j]] = [list[j], list[i]]; } // a phone only shows the first half of them
+    const mine = list.map((p, i) => i).filter(i => list[i][3] === 1 || list[i][3] === .1), s = points(list), on = new Uint8Array(s.n); for (const i of mine) on[i] = 1;
+    s.live = j => { if (!on[j]) return; const h = -.8 + clock * .42 % 2.3, k = Math.exp(-(((o[0] - h) * 6) ** 2)); o[4] *= .62 + k * 1.5; };
+    return s;
+  },
   // the log of a database: one block for every command. Rewinding takes the newest ones out again
   redis: () => {
     const list = [], blocks = 150;

@@ -3,13 +3,13 @@ const cv=$('gl'),gl=cv.getContext('webgl2',{alpha:false,antialias:false,powerPre
 const V='#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
 const NOISE=`float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}`;
-// first pass, small picture: follow each ray of light around the black hole
+// first pass: follow each ray of light around the black hole. J moves the picture by less than a pixel, so that a few pictures together have smooth edges
 const FA=`#version 300 es
-precision highp float;out vec4 o;uniform vec2 R;uniform float T,C,S;${NOISE}
+precision highp float;out vec4 o;uniform vec2 R,J;uniform float T,C,S;${NOISE}
 mat2 ro(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
-void main(){vec2 q=(gl_FragCoord.xy-.5*R)/R.y*S;q=ro(-.2)*q;
+void main(){vec2 q=(gl_FragCoord.xy+J-.5*R)/R.y*S;q=ro(-.2)*q;
  vec3 p=vec3(0.,2.15,-20.),f=normalize(-p),r=normalize(cross(vec3(0,1,0),f)),u=cross(f,r);vec3 v=normalize(f+q.x*r+q.y*u);
- p+=v*7.;vec3 col=vec3(0);float tr=1.,hole=0.,near=99.;int hits=0;vec3 L=cross(p,v);float h2=dot(L,L);
+ p+=v*7.;vec3 col=vec3(0);float tr=1.,hole=0.,near=99.;int hits=0; vec3 L=cross(p,v);float h2=dot(L,L),b=sqrt(h2),soft=fwidth(b);if(b>10.6){o=vec4(0);return;} // empty sky, nothing to follow
  for(int i=0;i<96;i++){float d=length(p);near=min(near,d);if(d<1.){hole=1.;break;}if(d>14.&&dot(p,v)>0.)break;
   float dt=clamp((d-.8)*.13,.035,.75);v+=-1.5*h2*p/pow(d,5.)*dt;vec3 w=p+v*dt;
   if(p.y*w.y<0.&&++hits<3){vec3 c=mix(p,w,p.y/(p.y-w.y));float s=length(c.xz);
@@ -19,13 +19,16 @@ void main(){vec2 q=(gl_FragCoord.xy-.5*R)/R.y*S;q=ro(-.2)*q;
     vec3 e=mix(vec3(1.,.13,.36),vec3(.27,.36,1.),smoothstep(.72,1.3,D));e=mix(e,vec3(.62,.3,1.),.38);e=mix(e,vec3(.95,.93,1.),smoothstep(4.4,2.3,s)*.75);
     col+=tr*e*k*pow(D,2.6)*(2.5+C*3.);tr*=1.-clamp(k*.85,0.,.92);}}
   p=w;}
- if(hole<.5)col+=vec3(.75,.55,1.)*exp(-(near-1.5)*3.2)*.42;
+ hole=smoothstep(2.598+soft,2.598-soft,b); // light that comes closer than this never gets out, so the edge is an exact circle
+ col+=vec3(.75,.55,1.)*exp(-max(near-1.5,0.)*3.2)*.42*(1.-hole);
  o=vec4(col,1.-tr*(1.-hole));}`;
 // second pass, full size: name, stars, the cursor's gravity, the blast
 const FB=`#version 300 es
 precision highp float;out vec4 o;uniform vec2 R,M,H,X;uniform float T,C,B,S,A,P,Z,I;uniform sampler2D D,N;${NOISE}
 vec2 lens(vec2 q,vec2 c,float e){vec2 d=q-c;return q-d*e*e/(dot(d,d)+e*e*.06);}
-float name(vec2 q){vec2 t=vec2(q.x/(R.x/R.y)+.5,(q.y-H.y)/A+.5);return t.x<0.||t.x>1.||t.y<0.||t.y>1.?0.:textureLod(N,t,0.).r;}
+float ink(vec2 t){return t.x<0.||t.x>1.||t.y<0.||t.y>1.?0.:textureLod(N,t,0.).r;}
+float name(vec2 q){vec2 t=vec2(q.x/(R.x/R.y)+.5,(q.y-H.y)/A+.5),x=clamp(dFdx(t),-.01,.01),y=clamp(dFdy(t),-.01,.01); // four looks inside every pixel, for smooth letters
+ return .25*(ink(t+x*.2+y*.6)+ink(t-x*.2-y*.6)+ink(t+x*.6-y*.2)+ink(t-x*.6+y*.2));}
 void main(){vec2 q=(gl_FragCoord.xy-.5*R)/R.y,m=M;float asp=R.x/R.y;
  vec2 bd=q-X;float br=length(bd),ang=atan(bd.y,bd.x);float edge=B*(1.+.05*n2(vec2(ang*4.,T*3.))*step(.001,B));
  float wave=exp(-pow((br-P)*9.,2.))*step(.001,P);vec2 qq=q-bd/(br+1e-4)*wave*.07;
@@ -48,7 +51,7 @@ void main(){vec2 q=(gl_FragCoord.xy-.5*R)/R.y,m=M;float asp=R.x/R.y;
  col*=I;col=mix(col,tint,t*.97*I);
  vec2 hu=((a-H)/S*R.y+.5*R)/R;vec4 bh=vec4(0);if(hu.x>0.&&hu.x<1.&&hu.y>0.&&hu.y<1.)bh=texture(D,hu);
  col=col*(1.-bh.a*I)+bh.rgb*I;
- vec2 hv=clamp(hu,0.,1.);float fall=smoothstep(.25,0.,length(hu-hv));col+=(textureLod(D,hv,3.).rgb*.16+textureLod(D,hv,4.5).rgb*.22+textureLod(D,hv,6.).rgb*.26)*fall*I;
+ vec2 hv=clamp(hu,0.,1.);float fall=smoothstep(.25,0.,length(hu-hv)),lo=log2(float(textureSize(D,0).y)/400.);col+=(textureLod(D,hv,3.+lo).rgb*.16+textureLod(D,hv,4.5+lo).rgb*.22+textureLod(D,hv,6.+lo).rgb*.26)*fall*I;
  // the cursor: Blue. while holding, Red circles it and both become Purple
  col*=1.-.72*smoothstep(0.,.8,C)*smoothstep(0.,.35,md+.1);
  float w=T*7.+C*C*16.,orb=.21*(1.-C*C)*smoothstep(0.,.16,C);vec2 of=vec2(cos(w),sin(w))*orb;vec2 b1=m-of*.75*step(.001,C),r1=m+of;
@@ -71,9 +74,9 @@ function finish(p,g=gl){if(!g.getProgramParameter(p,g.LINK_STATUS))throw Error(p
 const make=(v,f,g=gl)=>finish(begin(v,f,g),g),early=gl?[begin(V,FA),begin(V,FB),begin(VL,FL)]:[];
 if(location.hash.length>1)$('hero').style.visibility='hidden'; // somebody opened a page directly, so the opening stays out of sight
 let intro=1,hole=1,nameInk; // these go from 0 to 1 while the dust gathers and the black hole opens
-let vw,vh,asp,scale=1,S=1,H=[0,0],TA=.6,aw,ah;
+let vw,vh,asp,scale=1,S=1,H=[0,0],TA=.6,aw,ah,fresh=1,turn=0;
 function size(){still=0;vw=innerWidth;vh=innerHeight;asp=vw/vh;const d=Math.min(devicePixelRatio||1,1.5)*scale;cv.width=Math.round(vw*d);cv.height=Math.round(vh*d);
- S=Math.min(1.14,.17+asp*.72);H=[0,asp<.9?.10:.035];ah=Math.round(Math.min(400,cv.height*.55)*Math.max(.6,scale));aw=Math.round(ah*asp);
+ S=Math.min(1.14,.17+asp*.72);H=[0,asp<.9?.10:.035];ah=Math.round(Math.min(matchMedia('(pointer:coarse)').matches?520:680,Math.round(vh*d*Math.min(1,S)))*(scale<1?.7*scale:1));aw=Math.round(ah*asp);fresh=1; // as sharp as the screen
  gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,fmt[0],aw,ah,0,gl.RGBA,fmt[1],null);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE)}
 function drawName(){ // the name goes into a picture, so that the shader can bend it
  const c=document.createElement('canvas'),x=c.getContext('2d'),W=2048;c.width=W;x.font='1000px "League Gothic",Impact,sans-serif';const l=x.measureText('HEM').width,g=x.measureText('ANT').width,fs=1000*W*(.475-.02)/Math.max(l,g),max=asp<.9?1.9:.86;
@@ -135,7 +138,10 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000||.016),raw=now-last;la
  still=open&&blast===FULL&&dark>=1&&!wave&&!Field.busy?still+1:0;if(still>3){requestAnimationFrame(frame);return}
  move(dt);
  Speed.add(raw);
- if(blast<FULL-.01){gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.viewport(0,0,aw,ah);gl.disable(gl.BLEND);gl.bindVertexArray(vao);gl.useProgram(prog.a.p);let u=prog.a.u;gl.uniform2f(u.R,aw,ah);gl.uniform1f(u.T,T);gl.uniform1f(u.C,charge);gl.uniform1f(u.S,1);gl.drawArrays(gl.TRIANGLES,0,3);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.generateMipmap(gl.TEXTURE_2D)}
+ if(blast<FULL-.01){gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.viewport(0,0,aw,ah);gl.bindVertexArray(vao);gl.useProgram(prog.a.p);let u=prog.a.u;
+  // every picture is mixed with the ones before it, each moved a little
+  const mix=fresh||fmt[0]!==gl.RGBA16F?1:charge?.4:.2;fresh=0;turn=turn%8+1;gl.uniform2f(u.J,...mix===1?[0,0]:[2,3].map(b=>{let f=1,r=0,i=turn;while(i){f/=b;r+=f*(i%b);i=i/b|0}return r-.5}));
+  if(mix<1){gl.enable(gl.BLEND);gl.blendColor(0,0,0,mix);gl.blendFunc(gl.CONSTANT_ALPHA,gl.ONE_MINUS_CONSTANT_ALPHA)}else gl.disable(gl.BLEND);gl.uniform2f(u.R,aw,ah);gl.uniform1f(u.T,T);gl.uniform1f(u.C,charge);gl.uniform1f(u.S,1);gl.drawArrays(gl.TRIANGLES,0,3);gl.disable(gl.BLEND);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.generateMipmap(gl.TEXTURE_2D)}
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.disable(gl.BLEND);gl.bindVertexArray(vao);gl.useProgram(prog.b.p);const u=prog.b.u;
  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,texName);gl.uniform1i(u.D,0);gl.uniform1i(u.N,1);gl.activeTexture(gl.TEXTURE0);
  gl.uniform2f(u.R,cv.width,cv.height);gl.uniform2f(u.M,...mq);gl.uniform2f(u.H,...H);gl.uniform2f(u.X,...shot);gl.uniform1f(u.T,T);gl.uniform1f(u.C,charge);gl.uniform1f(u.B,blast);gl.uniform1f(u.P,wave);gl.uniform1f(u.S,S*Math.max(.02,hole));gl.uniform1f(u.I,intro);gl.uniform1f(u.A,TA);gl.uniform1f(u.Z,dark);gl.drawArrays(gl.TRIANGLES,0,3);

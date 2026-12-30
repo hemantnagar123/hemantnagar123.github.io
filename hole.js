@@ -9,7 +9,7 @@ void main(){vec2 q=(gl_FragCoord.xy-.5*R)/R.y,d=q-H;float far=length(d),wave=exp
  mat2 z2=mat2(.8,.6,-.6,.8);vec2 w=z2*s*1.7+3.;w+=.5*vec2(n2(w*1.3),n2(w.yx*1.3+7.));float haze=n2(w)*.5+n2(z2*w*2.1)*.3+n2(z2*z2*w*4.3+T*.02)*.2;haze=smoothstep(.3,.95,haze)*exp(-dot(d,d)*2.6);col+=vec3(.15,.075,.46)*haze*K;
  for(int i=0;i<2;i++){vec2 g=s*(i==0?46.:23.)+float(i)*7.3,id=floor(g),f=fract(g)-.5;float z=h(id);if(z>.87){vec2 of=(vec2(h(id+3.),h(id+9.))-.5)*.7;float tw=.6+.4*sin(T*1.7+z*90.);col+=vec3(.75,.78,1.)*tw*(z-.87)*6.*smoothstep(.085+.015*float(i),0.,length(f-of));}}
  vec2 hu=vec2(d.x/S/A,d.y/S)+.5;vec4 bh=vec4(0);if(hu.x>0.&&hu.x<1.&&hu.y>0.&&hu.y<1.){vec2 px=.75/vec2(textureSize(D,0));for(int i=0;i<4;i++)bh+=.25*texture(D,hu+px*vec2(i<2?-1.:1.,i%2==0?-1.:1.));}bh.rgb*=K*K;
- col=col*(1.-bh.a)+bh.rgb;vec3 glow=vec3(0);for(int i=0;i<24;i++){float r=sqrt((float(i)+.5)/24.),k=float(i)*2.39996;glow+=textureLod(D,clamp(hu+vec2(cos(k)/A,sin(k))*r*.24,0.,1.),4.).rgb*(1.15-r);}vec2 hv=clamp(hu,0.,1.);
+ col=col*(1.-bh.a)+bh.rgb;vec3 glow=vec3(0);for(int i=0;i<24;i++){float r=sqrt((float(i)+.5)/24.),k=float(i)*2.39996;glow+=textureLod(D,clamp(hu+vec2(cos(k)/A,sin(k))*r*.24,0.,1.),4.+log2(float(textureSize(D,0).y)/460.)).rgb*(1.15-r);}vec2 hv=clamp(hu,0.,1.);
  col+=glow/24.*.95*smoothstep(.3,0.,length(hu-hv))*mix(.3,1.,smoothstep(.1,.16,length(d)/S))*K;
  col+=vec3(.6,.25,1.)*wave*1.1*exp(-W*1.3)+vec3(.68,.42,1.)*F*(exp(-far*far*5.)*1.6+.05/(far*far+.03));
  float y=gl_FragCoord.y/R.y;col*=smoothstep(0.,.24,y)*smoothstep(1.,.93,y);
@@ -26,7 +26,7 @@ if (g) later.unshift(compile);
 async function build() {
   const [first, last] = await compile(); disc = first; small = g.createTexture(); box = g.createFramebuffer();
   g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
-  const tall = Math.min(460, Math.max(300, Math.round(me.size * .6))); size = [Math.round(tall * WIDE), tall]; g.bindTexture(g.TEXTURE_2D, small);
+  const tall = Math.min(620, Math.max(300, Math.round(me.size * .8))); size = [Math.round(tall * WIDE), tall]; g.bindTexture(g.TEXTURE_2D, small);
   g.texImage2D(g.TEXTURE_2D, 0, fine ? g.RGBA16F : g.RGBA8, ...size, 0, g.RGBA, fine ? g.HALF_FLOAT : g.UNSIGNED_BYTE, null);
   g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR); for (const k of [g.TEXTURE_WRAP_S, g.TEXTURE_WRAP_T]) g.texParameteri(g.TEXTURE_2D, k, g.CLAMP_TO_EDGE);
   g.bindFramebuffer(g.FRAMEBUFFER, box); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, small, 0); sky = last;

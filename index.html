@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hemant Nagar</title>
-<meta name="description" content="Hemant Nagar, computer science student at IIT Jammu. A search engine, a database and a shell, built from scratch in Go.">
+<meta name="description" content="Hemant Nagar, computer science student at IIT Jammu. A search engine, a database and a shell, built from scratch in Go, and a website that finds free open-source issues.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#050506">
 <!-- what LinkedIn, WhatsApp and others show when somebody shares the address -->
 <meta property="og:title" content="Hemant Nagar">
-<meta property="og:description" content="Computer science student at IIT Jammu. A search engine, a database and a shell, built from scratch in Go.">
+<meta property="og:description" content="Computer science student at IIT Jammu. A search engine, a database and a shell, built from scratch in Go, and a website that finds free open-source issues.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://hemantnagar123.github.io/">
 <meta property="og:image" content="https://hemantnagar123.github.io/preview.jpg">
@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link id="fonts" href="https://fonts.googleapis.com/css2?family=League+Gothic&family=Anybody:wdth,wght@50..150,100..900&family=Schibsted+Grotesk:wght@400..700&family=Instrument+Sans:wght@400;500;600&family=Anek+Devanagari:wght@500&family=Cascadia+Mono:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&text=%E9%A0%98%E5%9F%9F%E5%B1%95%E9%96%8B%E5%85%A8%E6%96%87%E6%A4%9C%E7%B4%A2%E6%99%82%E9%96%93%E9%81%A1%E8%A1%8C%E5%AF%BE%E8%A9%B1%E7%AB%AF%E6%9C%AB%E5%90%8C%E9%80%9A%E8%A8%B3%E7%B4%B0%E8%83%9E%E5%88%86%E9%9B%A2%E5%91%AA%E8%92%BC%E8%B5%AB%E7%84%A1%E8%A1%93%E7%95%8C%E7%A9%BA%E5%BC%8F%E5%8F%8D%E8%BB%A2%E4%BC%8F%E9%AD%94%E5%BE%A1%E5%8E%A8%E5%AD%90&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&text=%E9%A0%98%E5%9F%9F%E5%B1%95%E9%96%8B%E5%85%A8%E6%96%87%E6%A4%9C%E7%B4%A2%E6%99%82%E9%96%93%E9%81%A1%E8%A1%8C%E5%AF%BE%E8%A9%B1%E7%AB%AF%E6%9C%AB%E5%90%8C%E9%80%9A%E8%A8%B3%E7%B4%B0%E8%83%9E%E5%88%86%E9%9B%A2%E5%88%9D%E5%9B%9E%E8%B2%A2%E7%8C%AE%E5%B0%81%E5%8D%B0%E8%A7%A3%E6%94%BE%E5%91%AA%E8%92%BC%E8%B5%AB%E7%84%A1%E8%A1%93%E7%95%8C%E7%A9%BA%E5%BC%8F%E5%8F%8D%E8%BB%A2%E4%BC%8F%E9%AD%94%E5%BE%A1%E5%8E%A8%E5%AD%90&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@900&text=%E8%8C%88&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -42,7 +42,7 @@
     <div class="me">
       <img src="about/me.webp" width="1288" height="1982" loading="lazy" decoding="async" alt="Hemant in a dark jacket, looking to the right">
       <h2>Background</h2>
-      <p>Third year of computer science. I like the parts of a program that nobody sees: how it stores, finds and recovers data. I’m looking for an internship.</p>
+      <p>Third year of computer science. I like the parts of a program that nobody sees: how it stores, finds and recovers data. Open for internships.</p>
       <p class="links"><a href="Hemant_Nagar_Resume.pdf" target="_blank">Open my resume</a><a href="#about">More about me</a></p>
     </div>
     <div class="facts">
@@ -64,7 +64,7 @@
       <ul class="skills">
         <li><b>Languages</b><span>C++, C, Go, Python, SQL</span></li>
         <li><b>Backend and systems</b><span>TCP/IP, concurrency, goroutines, replication, rate limiting, REST APIs</span></li>
-        <li><b>Databases and tools</b><span>PostgreSQL, Redis, SQLite, Docker, Git</span></li>
+        <li><b>Databases and tools</b><span>PostgreSQL, pgvector, Redis, SQLite, Docker, GitHub Actions, Git</span></li>
         <li><b>Coursework</b><span>Data structures and algorithms, operating systems, computer networks, database systems, linear algebra</span></li>
       </ul>
       <h3>On campus</h3>
@@ -156,6 +156,90 @@
 cd atlas
 go run ./cmd/atlas</pre><button type="button" class="copy">Copy</button></div>
     <small>The pages in the terminal above are from the <a href="https://docs.python.org/3/" target="_blank" rel="noopener">Python documentation</a>, copyright Python Software Foundation, used under the <a href="https://docs.python.org/3/license.html" target="_blank" rel="noopener">PSF License Version 2</a>.</small>
+  </section>
+  </div>
+</main>
+<main id="finder" class="page" aria-labelledby="finder-name" hidden>
+  <header class="top"><h2 id="finder-name">First PR Finder</h2><div><p>A website that finds open-source issues nobody has taken yet, in projects that reply to newcomers.</p><p class="links"><a href="https://first-pr-finder.onrender.com" target="_blank" rel="noopener">Open the website</a><a href="https://github.com/hemantnagar123/first-pr-finder" target="_blank" rel="noopener">Code on GitHub</a></p></div></header>
+  <aside class="rail"></aside>
+  <div class="body">
+
+  <section id="finder-try" data-nav="Try it">
+    <div class="tries"><p>The real rules. Pick a thread:</p><button type="button" data-thread="yes">The team says yes</button><button type="button" data-thread="up">Someone gives up</button><button type="button" data-thread="two">Two people ask</button><button type="button" data-thread="look">“I can take a look”</button></div>
+    <div id="claims">
+      <div id="bond"><canvas aria-hidden="true"></canvas><div id="verdict"><p id="label">Loading</p><p id="reason">The rules are on their way</p><p id="left"></p></div><p id="seal" class="sign" lang="ja" aria-hidden="true"></p><p id="said"></p><p id="day">Day 0</p></div>
+      <div id="calendar"><div id="band-days" aria-hidden="true"></div><div id="band-marks" aria-hidden="true"></div><input id="today" type="range" min="0" max="49" value="0" aria-label="Choose the day"></div>
+      <p class="key"><i class="free"></i>Free<i class="maybe"></i>Maybe taken<i class="taken"></i>Taken</p>
+      <div class="card"><ol id="talk"></ol><button type="button" id="add">Add a comment</button></div>
+    </div>
+    <small>Drag the light to move through the days, or change what people write. A request counts for 14 days and a yes from the team for 30. This is the Go code of the website, running in your browser. Where it finds no claim, the website also asks an AI model, which can’t run here. The people are made up.</small>
+  </section>
+
+  <section id="finder-how" data-nav="How it works">
+    <h3>How it works</h3>
+    <div class="row">
+      <ol class="flow"><li>Find active projects with beginner issues</li><li>Read the comments and look for pull requests</li><li>Measure how each project treats newcomers</li><li>Label every issue, with the reason</li><li>Start again about 6 hours later</li></ol>
+      <div><p>An issue without an assignee can still be taken. Maybe someone asked for it in a comment, or already has a pull request open. A beginner finds that out after hours of work.</p>
+      <p>So a Go program reads all of that first. It runs on GitHub Actions and saves the result in Postgres. The website only shows what is already there, so a search is quick.</p></div>
+    </div>
+    <div class="row flip">
+      <div><h4>Every label has a reason</h4><p>The list says why an issue is free, how fast the team usually answers, and how many pull requests from newcomers it merges.</p><p>Good projects come first. You can pick your languages, or look only at projects from Google Summer of Code or LFX Mentorship.</p></div>
+      <figure class="card window" id="site"><a href="https://first-pr-finder.onrender.com" target="_blank" rel="noopener"><img src="finder/site.webp" width="1520" height="1400" loading="lazy" decoding="async" alt="First PR Finder with a row of languages, a search field and a list of free issues"></a></figure>
+    </div>
+  </section>
+
+  <section id="finder-docs" data-nav="Ask the docs">
+    <h3>Ask the docs</h3>
+    <div class="row">
+      <div><p>The next question is often how to run the project and its tests. The answer is somewhere in its docs.</p>
+      <p>For up to 400 projects, the website finds the five closest sections by meaning. A language model may use only those for its answer, and has to say where each step comes from.</p></div>
+      <figure class="card" id="answer"><p class="q">How do I get my own copy of the website working?</p>
+        <ol><li>Clone the repository and set up a Python virtualenv with the requirements.</li><li>Download the live database using <code>make download-latest-db</code>.</li><li>Run the web server with <code>make serve</code> and open <code>http://localhost:5000</code>.</li></ol>
+        <figcaption>One answer from my tests, about the project explainshell. It comes from <a href="https://github.com/idank/explainshell#running-explainshell-locally" target="_blank" rel="noopener">Running explainshell locally</a> in its docs.</figcaption></figure>
+    </div>
+  </section>
+
+  <figure class="said"><blockquote>“Given enough eyeballs, all bugs are shallow.”</blockquote><figcaption><b>Eric S. Raymond</b><a href="http://www.catb.org/~esr/writings/cathedral-bazaar/cathedral-bazaar/ar01s04.html" target="_blank" rel="noopener">The Cathedral and the Bazaar</a>, 1999, about why open source works.</figcaption></figure>
+
+  <section id="finder-challenges" data-nav="Challenges">
+    <h3>Challenges</h3>
+    <div class="row flip">
+      <div><h4>People don’t write commands</h4><p>“I can take this” is a claim. “I can take a look” is not. A list of word patterns reads most comments, and its order matters: giving up is checked before asking.</p>
+      <p>If the patterns find nothing in a recent comment, a small open model reads it. It runs on the same machine as the collector.</p></div>
+      <ul class="card" id="phrases"><li><q>I can take this</q><span></span></li><li><q>I can take a look</q><span></span></li><li><q>I’m working on it</q><span></span></li><li><q>I’m no longer working on it</q><span></span></li><li><q>You can take this one</q><span></span></li></ul>
+    </div>
+    <div class="duo">
+      <div><h4>Pull requests that GitHub doesn’t link</h4><p>GitHub connects a pull request to an issue only for some words, and only if it goes to the main branch. “Addresses #42” is not enough. In my checks, 10 of the 11 wrong labels had such a missed pull request, so the finder now searches their text too.</p></div>
+      <div><h4>GitHub’s hourly limit</h4><p>There are too many projects to read at once. They wait in a queue in the database, and those that waited longest go first. If a run stops early, the next one carries on from there.</p></div>
+      <div><h4>Commands that don’t exist</h4><p>A language model can invent a command that looks right. So every command in an answer is compared with the docs, word for word. If it isn’t there, the website tells you to check it.</p></div>
+      <div><h4>Orders hidden in the docs</h4><p>Strangers write those docs, and a page could try to give the model orders. The model has no tools and is told to treat the text only as information.</p></div>
+    </div>
+  </section>
+
+  <section id="finder-results" data-nav="Results">
+    <h3>Results</h3>
+    <div class="row">
+      <div><h4>The right section for 88 of 100 questions</h4><p>I tested the search with 50 questions that people asked on GitHub, and the same 50 in other words. It counts if the right section is in the first five.</p><p>Searching by words works well until somebody uses different words than the docs. Searching by meaning doesn’t mind.</p></div>
+      <figure class="card bars"><h5>Right section in the first five, of 50</h5><p class="key"><i></i>By words<i class="us"></i>By meaning</p>
+        <div><h6>As asked on GitHub</h6><p><i style="width:68%"></i>40</p><p class="us"><i style="width:74.8%"></i>44</p></div>
+        <div><h6>The same in other words</h6><p><i style="width:47.6%"></i>28</p><p class="us"><i style="width:74.8%"></i>44</p></div>
+        <figcaption>Longer is better. The questions are about Go and Python projects.</figcaption></figure>
+    </div>
+    <div class="duo">
+      <div><h4>109 of 120 were really free</h4><p>I checked 120 issues that the website called free, in six languages. The rule for merged pull requests came after that, because five of the wrong ones needed it.</p></div>
+      <div><h4>It checks itself</h4><p>The collector remembers every label it gave. If it later finds an older claim or pull request, the label was wrong, and a report counts it for each language.</p></div>
+    </div>
+  </section>
+
+  <section id="finder-run" data-nav="Run it yourself">
+    <h3>Run it yourself</h3>
+    <p>You need Go, Docker and a GitHub token without extra permissions. Copy <code>.env.example</code> to <code>.env</code> and add the token. Then open <code>localhost:8080</code>.</p>
+    <div class="card code"><pre>git clone https://github.com/hemantnagar123/first-pr-finder
+cd first-pr-finder
+docker compose up -d --wait
+go run ./cmd/migrate
+go run ./cmd/collector
+go run ./cmd/api</pre><button type="button" class="copy">Copy</button></div>
   </section>
   </div>
 </main>
@@ -476,7 +560,7 @@ python run_demo.py --image cells.png --model released</pre><button type="button"
       <ol>
         <li data-year="2024"><h4>2024</h4><p>Started computer science at IIT Jammu.</p><p>Built the website for Nexus, the tech competition between our branches, and put it online.</p><p>The Coding Club made me Developer of the Month.</p></li>
         <li data-year="2025"><h4>2025</h4><p>Finished the first semester in the top 3 of my branch.</p><p>Got selected for Inter IIT Tech Meet 14.0.</p><p>Became Design Head of the Music Club, and joined Kritash, the social welfare club, for sponsorship and outreach.</p><p>Started solving algorithm problems in C++. It’s more than 500 now.</p><figure class="shot"><img src="about/techmeet-14.webp" width="1280" height="894" loading="lazy" decoding="async" alt="Six people in suits in front of a green gear and signs with the names of the IITs"><figcaption>At Inter IIT Tech Meet 14.0, IIT Patna.</figcaption></figure></li>
-        <li data-year="2026"><h4>2026</h4><p>Wrote <a href="#atlas">Atlas</a>, <a href="#redis">Redis, rewound</a> and the <a href="#shell">shell</a>.</p><p>Built <a href="#cellophane">Cellophane</a> with Himanshu Gill and Deepesh Sonkar.</p><p>Reached the national semi-final of Flipkart GRiD 8.0.</p><p>Came 6th of 23 at Inter IIT Tech Meet 15.0.</p><p>My CGPA is 8.46 after five semesters.</p></li>
+        <li data-year="2026"><h4>2026</h4><p>Wrote <a href="#atlas">Atlas</a>, <a href="#redis">Redis, rewound</a> and the <a href="#shell">shell</a>.</p><p>Put <a href="#finder">First PR Finder</a> online, a website for people who want to start with open source.</p><p>Built <a href="#cellophane">Cellophane</a> with Himanshu Gill and Deepesh Sonkar.</p><p>Reached the national semi-final of Flipkart GRiD 8.0.</p><p>Came 6th of 23 at Inter IIT Tech Meet 15.0.</p><p>My CGPA is 8.46 after five semesters.</p></li>
         <li data-year="2028"><h4>2028</h4><p>Graduate.</p></li>
       </ol>
     </div>
@@ -520,6 +604,8 @@ python run_demo.py --image cells.png --model released</pre><button type="button"
 <script src="list.js"></script>
 <script src="rail.js"></script>
 <script src="atlas.js"></script>
+<script src="bond.js"></script>
+<script src="finder.js"></script>
 <script src="redis.js"></script>
 <script src="shrine.js"></script>
 <script src="shell.js"></script>

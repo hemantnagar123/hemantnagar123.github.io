@@ -4,7 +4,7 @@ const box = $('domain'), work = $('work'), more = $('background'), index = $('in
 const away = u => /^http/.test(u) ? ' target="_blank" rel="noopener"' : '', home = p => p.page ? '#' + p.page : p.link;
 work.innerHTML = projects.map(p => `<article><h2><a class="t" href="${home(p)}"${away(home(p))}>${p.name}</a></h2><p class="lead">${p.text}</p>
   ${p.facts ? `<dl>${p.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}
-  <p class="links"><a href="${home(p)}"${away(home(p))}>${p.open || `Open ${p.name}`}</a>${p.code ? `<a href="${p.code}"${away(p.code)}>Code on GitHub</a>` : ''}</p></article>`).join('');
+  <p class="links"><a href="${home(p)}"${away(home(p))}>${p.open || `Open ${p.name}`}</a>${p.site ? `<a href="${p.site}"${away(p.site)}>Open the website</a>` : ''}${p.code ? `<a href="${p.code}"${away(p.code)}>Code on GitHub</a>` : ''}</p></article>`).join('');
 index.innerHTML = projects.map(p => `<button type="button">${p.name}</button>`).join('');
 const parts = [...work.children], names = parts.map(a => a.querySelector('.t')), tabs = [...index.children];
 let now = -1, resting = false, entered = 0, wheeled = 0;
