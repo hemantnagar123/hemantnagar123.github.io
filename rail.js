@@ -21,11 +21,11 @@ const paged = projects.filter(p => p.page), narrow = matchMedia('(max-width:1000
     if (page.scrollTop > 40 && page.scrollTop + page.clientHeight > page.scrollHeight - 60) k = parts.length - 1;
     if (k !== now) { now = k; marks.forEach((a, j) => j === k ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); }
   };
-  page.addEventListener('scroll', mark, { passive: true }); addEventListener('page', e => { if (e.detail === p.page) mark(); });
+  page.addEventListener('scroll', mark, { passive: true }); addEventListener('page', e => { if (pick) pick.open = false; if (narrow.matches) toc.open = false; if (e.detail === p.page) mark(); });
   const fit = () => { toc.open = !narrow.matches; }; narrow.addEventListener('change', fit); fit();
   rail.addEventListener('keydown', e => { if (e.key === 'Escape' && pick?.open) { e.preventDefault(); pick.open = false; pick.firstElementChild.focus(); } });
   rail.addEventListener('click', e => { if (e.target.closest('a')) { if (pick) pick.open = false; if (narrow.matches) toc.open = false; if (e.target.closest('.toc') && e.target.getAttribute('href') === location.hash) go(location.hash.split('/')[1]); } });
-  page.addEventListener('pointerdown', e => { if (pick && !pick.contains(e.target)) pick.open = false; });
+  page.addEventListener('pointerdown', e => { if (pick && !pick.contains(e.target)) pick.open = false; if (narrow.matches && !toc.contains(e.target)) toc.open = false; });
   all[p.page] = page;
 });
 function go(part) { // moves to one part of the open page
@@ -33,4 +33,25 @@ function go(part) { // moves to one part of the open page
   page.scrollTo({ top: to ? Math.max(0, to.offsetTop - (to === page.querySelector('[data-nav]') && open !== 'about' ? 1e4 : $('bar').offsetHeight + 8)) : 0, behavior: calm ? 'auto' : 'smooth' });
 }
 return { go };
+})();
+// a finger that starts on a slider may only want to scroll the page. the slider waits until the finger moves sideways or lets go
+(() => {
+let held = null; const pass = () => { const { el, value } = held; held = null; if (el.value !== value) el.dispatchEvent(new Event('input', { bubbles: true })); };
+addEventListener('pointerdown', e => { held = e.pointerType === 'touch' && e.target.type === 'range' ? { el: e.target, value: e.target.value, x: e.clientX, y: e.clientY } : null; }, true);
+addEventListener('pointermove', e => { if (held && Math.abs(e.clientX - held.x) > 8 && Math.abs(e.clientX - held.x) > Math.abs(e.clientY - held.y)) pass(); }, true);
+addEventListener('pointerup', () => { if (held) setTimeout(() => { if (held) pass(); }); }, true);
+addEventListener('pointercancel', () => { if (held) { held.el.value = held.value; held = null; } }, true);
+addEventListener('input', e => { if (held && e.target === held.el) e.stopImmediatePropagation(); }, true);
+})();
+// turning the phone changes the height of everything. you stay at the text you were reading
+(() => {
+let spot = null, wide = innerWidth, turning = 0, wait = 0; const root = () => $(open || 'domain');
+const mark = () => {
+  if (!fired || turning) return; const r = root(), y = $('bar').offsetHeight + 30, el = document.elementsFromPoint(innerWidth / 2, y).find(e => r.contains(e) && e !== r && !e.closest('.rail, canvas') && e.offsetHeight < innerHeight * 1.5) || null;
+  const b = el?.getBoundingClientRect(); spot = r.scrollTop < 60 || !el ? null : { r, el, part: (y - b.top) / b.height };
+};
+for (const r of [$('domain'), ...document.querySelectorAll('.page')]) r.addEventListener('scroll', () => { clearTimeout(wait); wait = setTimeout(mark, 140); }, { passive: true });
+const stay = () => { if (!spot || spot.r !== root()) return; const b = spot.el.getBoundingClientRect(); spot.r.scrollTop += b.top + b.height * spot.part - $('bar').offsetHeight - 30; };
+addEventListener('page', () => { spot = null; });
+addEventListener('resize', () => { if (innerWidth === wide) return; wide = innerWidth; if (!spot) return; clearTimeout(turning); requestAnimationFrame(stay); turning = setTimeout(() => { stay(); turning = 0; }, 260); });
 })();

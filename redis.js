@@ -1,7 +1,7 @@
 // The Redis page. The real server runs in redis-worker.js. Here every change becomes a window with the whole database after it,
 // and the timeline moves through these windows.
 (() => {
-const box = $('rewind'), stack = $('stack'), ticks = $('ticks'), range = $('moment'), hint = $('hint'), back = $('now'), ask = $('say'), reply = $('reply'), N = 8;
+const box = $('rewind'), stack = $('stack'), ticks = $('ticks'), range = $('moment'), hint = $('hint'), fine = matchMedia('(pointer:fine)'), back = $('now'), ask = $('say'), reply = $('reply'), N = 8;
 let worker, visible = false, moments = [], at = 0, goal = 0, version = 0, then = 0, done = '', typing = 0, sent = [], older = 0, told = '';
 const safe = t => String(t).replace(/[&<>"]/g, c => '&#' + c.charCodeAt() + ';'), many = v => v.toLocaleString('en'), last = () => moments.length - 1, past = () => goal < last();
 const clock = ms => new Date(ms).toLocaleTimeString('en-GB'), name = m => m.pos === 'start' ? 'empty database' : [m.name, m.key, m.rest].filter(Boolean).join(' ');
@@ -21,6 +21,7 @@ function fill(slot, k) {
     const lost = gone.includes(d), old = find(before, d.name), now = find(end, d.name), text = value(d), kind = lost ? 'gone' : m.pos !== 'start' && (!old || value(old) !== text) ? 'new' : '';
     return `<li class="${kind}"><span>${safe(d.name)}</span><em>${kinds[d.type] || d.type}</em><p>${safe(text)}</p>${!now || value(now) !== text ? `<button type="button" data-key="${safe(d.name)}"${lost ? ' data-before="1"' : ''}>Bring back</button>` : ''}</li>`;
   }).join('') || '<li class="empty">No keys yet</li>';
+  const list = slot.el.querySelector('ul'), li = list.querySelector('.new,.gone'); list.scrollTop = li ? li.offsetTop + li.offsetHeight - list.clientHeight + 6 : 0; // the change is always in view
 }
 function paint(now) {
   if (!visible) return; requestAnimationFrame(paint); if (!moments.length) return;
@@ -34,7 +35,7 @@ function paint(now) {
     el.style.transform = d >= 0 ? `translate3d(0,${-d * 13}px,${-d * 120}px)` : `translate3d(0,${-d * 90}px,${-d * 420}px)`;
     el.style.opacity = d < 0 ? 1 + d : Math.min(1, Math.max(0, (N - 1.2 - d) / 2)); el.style.setProperty('--far', Math.min(.8, Math.max(0, d) * .19).toFixed(3));
   }
-  const x = calm || !mouse.seen ? 0 : pos.x / innerWidth - .5, y = calm || !mouse.seen ? 0 : pos.y / innerHeight - .5;
+  const still = calm || !mouse.seen || !fine.matches, x = still ? 0 : pos.x / innerWidth - .5, y = still ? 0 : pos.y / innerHeight - .5;
   stack.style.transform = `rotateX(${(-y * 3).toFixed(2)}deg) rotateY(${(x * 5).toFixed(2)}deg)`;
 }
 
@@ -55,24 +56,29 @@ function say() {
 }
 function to(k) { if (!moments.length) return; goal = Math.max(0, Math.min(last(), k)); draw(); }
 range.addEventListener('input', () => to(+range.value)); back.addEventListener('click', () => { to(last()); range.focus({ preventScroll: true }); });
-box.addEventListener('keydown', e => { if (e.key === 'Escape' && moments.length && past()) { e.preventDefault(); to(last()); } });
+document.addEventListener('keydown', e => { if (visible && !e.defaultPrevented && e.key === 'Escape' && moments.length && past()) { e.preventDefault(); to(last()); } });
+let restored = 0; const twice = () => performance.now() - restored < 500; // the second half of a double click
 stack.addEventListener('click', e => {
   const b = e.target.closest('button'), w = e.target.closest('.win');
-  if (b) { worker.postMessage({ back: { Pos: moments[goal].pos, Key: b.dataset.key, Before: !!b.dataset.before } }); done = ''; } else if (w) { const s = pool.find(p => p.el === w); if (s.k >= 0) to(s.k); }
+  if (b) { restored = performance.now(); worker.postMessage({ back: { Pos: moments[goal].pos, Key: b.dataset.key, Before: !!b.dataset.before } }); done = ''; } else if (w && !twice()) { const s = pool.find(p => p.el === w); if (s.k >= 0) to(s.k); }
 });
 // a window behind the first one is inert, so the click arrives at the stack
-stack.parentNode.addEventListener('click', e => { if (e.target.closest('.win')) return; const r = pool.filter(p => p.k >= 0 && p.k < goal).sort((a, b) => b.k - a.k).find(p => { const q = p.el.getBoundingClientRect(); return e.clientX > q.left && e.clientX < q.right && e.clientY > q.top && e.clientY < q.bottom; }); if (r) to(r.k); });
+stack.parentNode.addEventListener('click', e => { if (e.target.closest('.win') || twice()) return; const r = pool.filter(p => p.k >= 0 && p.k < goal).sort((a, b) => b.k - a.k).find(p => { const q = p.el.getBoundingClientRect(); return e.clientX > q.left && e.clientX < q.right && e.clientY > q.top && e.clientY < q.bottom; }); if (r) to(r.k); });
 
 // commands
-function run(text) { if (!text.trim() || !worker) return; if (moments.length) to(last()); done = ''; sent = sent.filter(x => x !== text); sent.push(text); older = sent.length; worker.postMessage({ run: text }); }
-$('ask').addEventListener('submit', e => { e.preventDefault(); clearTimeout(typing); run(ask.value); ask.value = ''; });
+function run(text) { if (!text.trim() || !worker) return; if (moments.length) to(last()); done = ''; sent = sent.filter(x => x !== text); sent.push(text); older = sent.length; asked = true; worker.postMessage({ run: text }); }
+let asked = false;
+$('ask').addEventListener('submit', e => { e.preventDefault(); clearTimeout(typing); const text = demo || ask.value; demo = ''; run(text); ask.value = ''; });
+let demo = ''; const mine = () => { if (demo) { demo = ''; clearTimeout(typing); ask.value = ''; } }; ask.addEventListener('pointerdown', mine); // an example stops when you want to type
+ask.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); ask.blur(); } else if (e.key !== 'Enter' && !e.ctrlKey && !e.metaKey && !e.altKey) mine(); });
 ask.addEventListener('keydown', e => { const by = { ArrowUp: -1, ArrowDown: 1 }[e.key]; if (!by || !sent.length) return; e.preventDefault(); older = Math.max(0, Math.min(sent.length, older + by)); ask.value = sent[older] || ''; });
 $('redis').querySelector('.tries').addEventListener('click', e => { // typed like a person would do it
-  const b = e.target.closest('button'); if (!b) return; clearTimeout(typing); const text = b.textContent; let i = calm ? text.length : 0;
-  const next = () => { ask.value = text.slice(0, i); if (i++ < text.length) typing = setTimeout(next, 26); else typing = setTimeout(() => { run(text); ask.value = ''; }, 260); }; next();
+  const b = e.target.closest('button'); if (!b) return; clearTimeout(typing); const text = demo = b.textContent; let i = calm ? text.length : 0;
+  const next = () => { ask.value = text.slice(0, i); if (i++ < text.length) typing = setTimeout(next, 26); else typing = setTimeout(() => { demo = ''; run(text); ask.value = ''; }, 260); }; next();
 });
 function answer({ code, reply: text, error, logged, isError }, line) {
   const bad = code !== 200 || isError; reply.innerHTML = `<pre${bad ? ' class="bad"' : ''}>${safe(error || text || '')}</pre>${logged?.length ? `<p>Saved in the log as <code>${safe(logged.join(', '))}</code></p>` : ''}`;
+  if (asked && visible) { asked = false; $('redis').scrollBy({ top: Math.max(0, reply.getBoundingClientRect().bottom - innerHeight + 12), behavior: calm ? 'auto' : 'smooth' }); } // the answer has to be on the screen
   if (/^\s*(get|lrange|ttl|dbsize|ping|zrange|xrange|exists|type|info)/i.test(line)) done = '';
 }
 
@@ -104,7 +110,8 @@ function healed({ sure: n, now, torn }) {
 // the job queue
 const lanes = $('lanes'), places = ['waiting', 'A', 'B', 'done'], jobs = Array.from({ length: 8 }, (_, i) => { const el = document.createElement('i'); el.textContent = i + 1; lanes.append(el); return { el, place: 'waiting', kind: '' }; }), line = $('queue').querySelector('p');
 function lane() {
-  if (!visible) return; const w = lanes.clientWidth, h = lanes.clientHeight / 4, s = jobs[0].el.offsetWidth, from = Math.min(w * .33, 150), step = Math.min(s + 9, (w - from - 10) / 8);
+  if (!visible) return; for (const j of jobs) j.el.style.width = j.el.style.height = ''; const w = lanes.clientWidth, h = lanes.clientHeight / 4, full = jobs[0].el.offsetWidth, from = Math.min(w * .33, 150), step = Math.min(full + 9, (w - from - 10) / 8), s = Math.min(full, step - 4);
+  if (s < full) for (const j of jobs) j.el.style.width = j.el.style.height = s + 'px';
   places.forEach((p, row) => jobs.filter(j => j.place === p).forEach((j, i) => { j.el.style.transform = `translate(${from + i * step}px,${row * h + (h - s) / 2}px)`; j.el.className = p === 'done' ? 'done' : j.kind; }));
 }
 $('queue').querySelector('button').addEventListener('click', e => { if (!worker) return; e.target.disabled = true; lanes.children[1].classList.remove('dead'); jobs.forEach(j => { j.place = 'waiting'; j.kind = ''; }); lane(); line.textContent = 'Both workers take one job at a time.'; worker.postMessage({ queue: true }); });

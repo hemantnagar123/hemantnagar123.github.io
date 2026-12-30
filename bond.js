@@ -3,7 +3,7 @@
 function Bond(canvas) {
 const gl = canvas.getContext('webgl2', { antialias: false, powerPreference: 'high-performance' }); if (!gl) return null;
 const VS = `#version 300 es
-precision highp float;in vec4 a;in vec3 r;uniform float T,A,D,K,F,C,S,H,I,Q;uniform vec2 G,M;uniform float L[50];uniform float N[6];out vec4 c;
+precision highp float;in vec4 a;in vec3 r;uniform float T,A,D,K,F,C,S,H,I,Q;uniform vec2 G,M;uniform float L[50];uniform float N[6];uniform vec4 V[3];out vec4 c;
 const float Y=-.56;
 float lab(float d){float e=clamp(d,0.,49.);int i=int(e);return mix(L[i],L[min(i+1,49)],smoothstep(.35,.65,fract(e)));}
 float X(float d){return mix(-.84,.7,d/49.)*A;}
@@ -22,7 +22,7 @@ if(kind<.5){ // the main line of the project
  vec3 o,tan1,n1,out1;
  if(v<.42){float t=step(.21,v),d,g,R=(.15+.012*sin(T*2.+u*30.))*sqrt(fit),h;n=floor(u*58.);d=(n+t*.5)/58.*49.;h=lab(d);g=d*1.02+t*3.1416+T*.3;n1=vec3(0.,cos(g),sin(g));out1=n1;tan1=normalize(vec3(1.54*A/49.,-R*1.02*sin(g),R*1.02*cos(g)));o=P(d)+n1*R;L1=.088*fit;W1=.036*fit;id=n+t*131.;
   on=step(G.x-.4,d)*step(d,min(G.y+.4,D+.2))*mix(1.-t,1.,smoothstep(.55,.9,h))*mix(.45,.85,h);
- }else{float t=floor((v-.42)/.145001);n=floor(u*22.);vec3 q=P(D),f=t<.5?vec3(A*1.12,1.18,.35):t<1.5?vec3(A*1.15,-1.05,-.3):t<2.5?vec3(q.x-.35*A,1.5,-.45):vec3(q.x+.12*A,-1.35,.5),w1=q-f;float k=(n+.5)/22.,len=length(w1),pull1=sin(k*3.1416);
+ }else{float t=floor((v-.42)/.145001);n=floor(u*22.);vec3 q=P(D),f=t<.5?vec3(A*1.12,1.18,.35):t<1.5?vec3(A*1.15,-.5,-.3):t<2.5?vec3(q.x+mix(.85,-.35,clamp(D/22.,0.,1.))*A,1.5,-.45):vec3(q.x+.12*A,-1.35,.5),w1=q-f;float k=(n+.5)/22.,len=length(w1),pull1=sin(k*3.1416);
   tan1=w1/len;n1=normalize(cross(tan1,vec3(.3,.1,1.)));out1=n1;o=f+w1*k+n1*pull1*(.012*sin(T*31.+k*9.+t*2.)*(.35+Q*3.)+.02*sin(T*1.3+t));L1=len/22.*.62;W1=min(L1*.42,.03);id=n+300.+t*57.;
   on=smoothstep(k-.02,k+.02,1.-K*1.05+step(.5,F))*mix(step(.5,t)*step(t,1.5)*.7,1.,smoothstep(.6,.95,C))*max(step(.1,C),step(.001,K)*step(K,.999)*step(G.x,D))*.8;heat=.75+.5*k;}
  vec3 b1=cross(tan1,n1),e=mod(n,2.)<.5?n1:b1,f1=mod(n,2.)<.5?b1:n1;float q1=w*6.2832,j=r.x*6.2832;vec3 rim=tan1*cos(q1)*L1+e*sin(q1)*W1,ring=rim+(normalize(rim)*cos(j)+f1*sin(j))*W1*.3;
@@ -43,7 +43,8 @@ if(kind<.5){ // the main line of the project
  float d=N[int(u*5.99)],g=v*6.2832,on=smoothstep(-.1,.5,D-d)*step(-.5,d);p=P(max(d,0.))+vec3(cos(g)*.012,cos(g+.0)*.0,0.)+vec3(cos(g)*.03,sin(g)*.075,cos(g)*.03)*(1.+.5*(1.-on));p+=(r-.5)*.008;light=on*.9;col=vec3(1.);size=2.2;
 }else{p=vec3((fract(u+T*.003*r.x)*2.-1.)*A*1.2,v*2.-1.,w-.5);light=.05+.14*r.y*(.6+.4*sin(T+u*40.));size=1.5;}
  float cy=cos(M.x),sy=sin(M.x),cx=cos(M.y),sx=sin(M.y);p=vec3(p.x*cy+p.z*sy,p.y,p.z*cy-p.x*sy);p=vec3(p.x,p.y*cx-p.z*sx,p.z*cx+p.y*sx);float q=1./(1.+p.z*.38);
- vec2 e=vec2(p.x/A,p.y)*q;light*=(.5+.5*min(q,1.4))*smoothstep(1.02,.86,abs(e.x));gl_Position=light<.004?vec4(2.,2.,2.,1.):vec4(e,0.,1.);gl_PointSize=max(1.,size*q*S);c=vec4(col,light);}`;
+ vec2 e=vec2(p.x/A,p.y)*q;light*=(.5+.5*min(q,1.4))*smoothstep(1.02,.86,abs(e.x));for(int i=0;i<3;i++){vec2 o=max(max(V[i].xy-e,e-V[i].zw),0.)*vec2(A,1.);light*=mix(.05,1.,smoothstep(0.,.1,length(o)));} // the text stays readable
+ gl_Position=light<.004?vec4(2.,2.,2.,1.):vec4(e,0.,1.);gl_PointSize=max(1.,size*q*S);c=vec4(col,light);}`;
 const FS = `#version 300 es
 precision mediump float;in vec4 c;out vec4 o;void main(){float d=length(gl_PointCoord-.5)*2.;o=vec4(c.rgb*c.a*smoothstep(1.,.1,d),1.);}`;
 const part = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); return x; }, prog = gl.createProgram();
@@ -53,8 +54,8 @@ const small = innerWidth < 800, many = [5200, 13000, 52000, 4200, 1800, 2600, 32
 { let i = 0; many.forEach((n, kind) => { for (let k = 0; k < n; k++, i += 7) { data[i] = kind; for (let j = 1; j < 7; j++) data[i + j] = Math.random(); } }); }
 const vao = gl.createVertexArray(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
 gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 28, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 28, 16);
-const at = Object.fromEntries('T A D K F C S H I Q G M L N'.split(' ').map(n => [n, gl.getUniformLocation(prog, n)]));
-const now = { T: 3, D: 0, K: 1, F: 0, C: 0, H: 9, I: 0, yaw: 0, tip: 0 }, goal = { day: 0, held: 0, labels: new Float32Array(50), part: [99, 0], notes: new Float32Array(6).fill(-1) };
+const at = Object.fromEntries('T A D K F C S H I Q G M L N V'.split(' ').map(n => [n, gl.getUniformLocation(prog, n)]));
+const now = { T: 3, D: 0, K: 1, F: 0, C: 0, H: 9, I: 0, yaw: 0, tip: 0 }, goal = { day: 0, held: 0, labels: new Float32Array(50), part: [99, 0], notes: new Float32Array(6).fill(-1), text: new Float32Array(12).fill(9) };
 let w = 0, h = 0;
 function size() { const d = Math.min(devicePixelRatio || 1, small ? 2 : 1.5), a = Math.round(canvas.clientWidth * d), b = Math.round(canvas.clientHeight * d); if (a !== w || b !== h) { canvas.width = w = a; canvas.height = h = b; } }
 function draw(dt, still) {
@@ -66,7 +67,7 @@ function draw(dt, still) {
   const jolt = n.I * Math.exp(-n.H * 7) * .022;
   gl.viewport(0, 0, w, h); gl.clearColor(5 / 255, 5 / 255, 6 / 255, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ZERO, gl.ONE); gl.useProgram(prog); gl.bindVertexArray(vao);
   for (const [k, v] of Object.entries({ T: n.T, A: w / h, D: n.D, K: n.K, F: n.F, C: n.C, S: h / 560, H: n.H, I: n.I, Q: n.I * Math.exp(-n.H * 4) })) gl.uniform1f(at[k], v);
-  gl.uniform2f(at.G, ...goal.part); gl.uniform2f(at.M, n.yaw + jolt * Math.sin(n.H * 71), n.tip + jolt * Math.cos(n.H * 83)); gl.uniform1fv(at.L, goal.labels); gl.uniform1fv(at.N, goal.notes); gl.drawArrays(gl.POINTS, 0, all);
+  gl.uniform2f(at.G, ...goal.part); gl.uniform2f(at.M, n.yaw + jolt * Math.sin(n.H * 71), n.tip + jolt * Math.cos(n.H * 83)); gl.uniform1fv(at.L, goal.labels); gl.uniform1fv(at.N, goal.notes); gl.uniform4fv(at.V, goal.text); gl.drawArrays(gl.POINTS, 0, all);
 }
 return { goal, draw, hit(power) { now.H = 0; now.I = power; }, reset() { now.D = 0; now.K = 1; now.F = now.C = 0; now.H = 9; }, day: x => ((x / canvas.clientWidth * 2 - 1) + .84) / 1.54 * 49 };
 }

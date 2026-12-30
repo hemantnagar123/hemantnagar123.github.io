@@ -18,8 +18,9 @@ addEventListener('page', e => {
   hole.show(true);
 });
 const down = () => { // a page can still grow on the way down, so it looks again at the end
-  const page = $(open || 'domain'), go = () => page.scrollTo({ top: 1e7, behavior: calm ? 'auto' : 'smooth' });
-  page.addEventListener('scrollend', () => { if (page.scrollHeight - page.scrollTop - page.clientHeight > 4) go(); }, { once: true }); go();
+  const page = $(open || 'domain'), low = () => page.scrollHeight - page.scrollTop - page.clientHeight < 5, go = () => page.scrollTo({ top: 1e7, behavior: calm ? 'auto' : 'smooth' }); if (low()) return;
+  const stop = new AbortController(), signal = stop.signal; for (const n of ['wheel', 'pointerdown', 'keydown']) addEventListener(n, () => stop.abort(), { signal, passive: true }); // the visitor scrolls
+  page.addEventListener('scrollend', () => { stop.abort(); if (!low()) go(); }, { signal }); go();
 };
 $('write').onclick = e => { if (fired) { e.preventDefault(); down(); } };
 end.querySelector('.up').onclick = e => { e.preventDefault(); $(open || 'domain').scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); };

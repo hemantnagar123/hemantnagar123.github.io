@@ -181,10 +181,10 @@ keys.addEventListener('keydown', e => {
   if (!k || (k === '\x03' && getSelection().toString())) return; e.preventDefault(); stop(); clear(); send(k);
 });
 term.addEventListener('click', () => { if (!getSelection().toString()) keys.focus({ preventScroll: true }); });
-const stop = () => { used = true; clearTimeout(typing); };
+let demo = false; const stop = () => { used = true; clearTimeout(typing); if (demo) { demo = false; send('\x1b[F\x15'); } }; // your first key clears a line that types itself
 function type(text) { // letter by letter, like a person
-  clearTimeout(typing); if (!raw) send('\x03'); send('\x1b[F\x15'); const todo = calm ? [text] : [...text]; let i = 0;
-  const go = () => { send(todo[i++]); if (i < todo.length) typing = setTimeout(go, todo[i] === '\r' ? 650 : todo[i] === '\t' || todo[i - 1] === '\t' ? 550 : /[|"]/.test(todo[i]) ? 130 : 48); }; typing = setTimeout(go, 60);
+  clearTimeout(typing); if (!raw) send('\x03'); send('\x1b[F\x15'); const todo = calm ? [text] : [...text]; let i = 0; demo = true;
+  const go = () => { send(todo[i++]); demo = i < todo.length; if (demo) typing = setTimeout(go, todo[i] === '\r' ? 650 : todo[i] === '\t' || todo[i - 1] === '\t' ? 550 : /[|"]/.test(todo[i]) ? 130 : 48); }; typing = setTimeout(go, 60);
 }
 $('shell').querySelector('.cursed').addEventListener('pointerenter', () => Shrine.prepare());
 $('shell').querySelector('.tries').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; stop(); type(b.dataset.keys.replace('\\t', '\t') + '\r'); if (matchMedia('(pointer:fine)').matches) keys.focus({ preventScroll: true }); });

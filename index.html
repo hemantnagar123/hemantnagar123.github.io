@@ -165,14 +165,15 @@ go run ./cmd/atlas</pre><button type="button" class="copy">Copy</button></div>
   <div class="body">
 
   <section id="finder-try" data-nav="Try it">
-    <div class="tries"><p>The real rules. Pick a thread:</p><button type="button" data-thread="yes">The team says yes</button><button type="button" data-thread="up">Someone gives up</button><button type="button" data-thread="two">Two people ask</button><button type="button" data-thread="look">“I can take a look”</button></div>
+    <div class="tries"><p id="next" role="status">The rules are loading</p><button type="button" data-do="ask" aria-disabled="true">Someone asks for it</button><button type="button" data-do="yes" aria-disabled="true">The team says yes</button><button type="button" data-do="up" aria-disabled="true">They give up</button><button type="button" data-do="wait" aria-disabled="true">Wait 30 days</button><button type="button" data-do="look" aria-disabled="true">Someone says “I can take a look”</button><button type="button" class="again" data-do="again">Start again</button></div>
     <div id="claims">
       <div id="bond"><canvas aria-hidden="true"></canvas><div id="verdict"><p id="label">Loading</p><p id="reason">The rules are on their way</p><p id="left"></p></div><p id="seal" class="sign" lang="ja" aria-hidden="true"></p><p id="said"></p><p id="day">Day 0</p></div>
       <div id="calendar"><div id="band-days" aria-hidden="true"></div><div id="band-marks" aria-hidden="true"></div><input id="today" type="range" min="0" max="49" value="0" aria-label="Choose the day"></div>
       <p class="key"><i class="free"></i>Free<i class="maybe"></i>Maybe taken<i class="taken"></i>Taken</p>
-      <div class="card"><ol id="talk"></ol><button type="button" id="add">Add a comment</button></div>
+      <ol id="talk" aria-label="What happened"></ol>
+      <form id="own"><label for="own-text">Or write your own comment</label><input id="own-text" maxlength="200" autocomplete="off" spellcheck="false" placeholder="i want to work on this"><button value="me">Post as newcomer</button><button value="team">Post as team</button></form>
     </div>
-    <small>Drag the light to move through the days, or change what people write. A request counts for 14 days and a yes from the team for 30. This is the Go code of the website, running in your browser. Where it finds no claim, the website also asks an AI model, which can’t run here. The people are made up.</small>
+    <small>Drag the light to go back in time. A request counts for 14 days and a yes from the team for 30. This is the Go code of the website, running in your browser. Where it finds no claim, the website also asks an AI model, which can’t run here. The people are made up.</small>
   </section>
 
   <section id="finder-how" data-nav="How it works">
@@ -324,7 +325,7 @@ go run ./cmd/server --ui-addr 127.0.0.1:8080</pre><button type="button" class="c
   <div class="body">
 
   <section id="shell-try" data-nav="Try it">
-    <div class="tries"><p>The real shell. Run:</p><button type="button" data-keys="sort drinks.txt | uniq -c | sort -rn">sort drinks.txt | uniq -c | sort -rn</button><button type="button" data-keys="echo &quot;a|b&quot; | rev">echo "a|b" | rev</button><button type="button" data-keys="cat lab\t">cat lab<kbd>Tab</kbd></button><button type="button" class="cursed" data-keys="shrine">shrine</button></div>
+    <div class="tries"><p>The real shell. Run:</p><button type="button" data-keys="sort drinks.txt | uniq -c | sort -rn">sort drinks.txt | uniq -c | sort -&#8288;rn</button><button type="button" data-keys="echo &quot;a|b&quot; | rev">echo "a|b" | rev</button><button type="button" data-keys="cat lab\t">cat lab<kbd>Tab</kbd></button><button type="button" class="cursed" data-keys="shrine">shrine</button></div>
     <div id="cutting"><canvas aria-hidden="true"></canvas></div>
     <p id="cue" role="status">Starting the shell</p>
     <div class="card window" id="console"><div class="head"><span>shell</span><span id="mode"></span></div>
@@ -416,7 +417,7 @@ go run .</pre><button type="button" class="copy">Copy</button></div>
   <section id="translation-before" data-nav="Before and after">
     <h3>Before and after</h3>
     <dl class="duo">
-      <div class="all"><dt>What was said</dt><dd id="said"></dd></div>
+      <div class="all"><dt>What was said</dt><dd id="meant"></dd></div>
       <div><dt>The model we started from</dt><dd id="before"></dd></div>
       <div class="ours"><dt>Our model</dt><dd id="after"></dd></div>
     </dl>

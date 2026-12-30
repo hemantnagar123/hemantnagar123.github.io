@@ -35,7 +35,7 @@ function start() {
     if (data.rows) {
       note.textContent = ''; state = data.state;
       if (rows.length !== data.many) { screen.innerHTML = ''; rows = Array.from({ length: data.many }, () => screen.appendChild(document.createElement('div'))); }
-      for (const [i, l] of data.rows) rows[i].innerHTML = html(l) || ' ';
+      for (const [i, l] of data.rows) if (rows[i].line !== l) { rows[i].line = l; rows[i].innerHTML = html(l) || ' '; changed = performance.now(); }
       term.classList.toggle('list', state === 2);
     }
     if (data.hurt) survived(data.hurt);
@@ -74,8 +74,9 @@ term.addEventListener('click', e => {
   if (getSelection().toString() || (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 8)) return;
   keys.focus({ preventScroll: true }); const box = screen.getBoundingClientRect(); if (state > 1) worker?.postMessage({ click: [Math.floor((e.clientY - box.top) / cellH), Math.floor((e.clientX - box.left) / cellW)] });
 });
-let rest = 0;
-term.addEventListener('wheel', e => { if (state !== 2 && state !== 4) return; e.preventDefault(); rest += e.deltaMode ? e.deltaY * 20 : e.deltaY; const by = state === 4 ? 26 : 90, n = Math.trunc(rest / by); if (n) { rest -= n * by; send((n > 0 ? '\x1b[B' : '\x1b[A').repeat(Math.min(12, Math.abs(n)))); } }, { passive: false });
+let rest = 0, changed = 0, asked = 0, way = 0, end = false; // end: the list or the page did not move any more, so the wheel moves the site again
+term.addEventListener('wheel', e => { if (state !== 2 && state !== 4) return; const now = performance.now(), to = Math.sign(e.deltaY); if (to !== way || changed > asked) { way = to; end = false; asked = 0; }
+  if (asked && changed < asked && now - asked > 220) end = true; if (end) return; e.preventDefault(); rest += e.deltaMode ? e.deltaY * 20 : e.deltaY; const by = state === 4 ? 26 : 90, n = Math.trunc(rest / by); if (n) { rest -= n * by; if (!asked || changed > asked) asked = now; send((n > 0 ? '\x1b[B' : '\x1b[A').repeat(Math.min(12, Math.abs(n)))); } }, { passive: false });
 $('tries').addEventListener('click', e => { // runs a demo like a person would: letter by letter, then the keys after each |
   const b = e.target.closest('button'); if (!b) return; clearTimeout(typing); clear(); used = true; send('\x1b'.repeat(4) + '\x15'); // back to an empty search, whatever screen is open
   const [word, ...then] = b.dataset.keys.split('|'), todo = calm ? [word, ...then] : [...word, ...then]; let i = 0;
@@ -89,7 +90,7 @@ function stand() {
   if (!visible) return; requestAnimationFrame(stand);
   const goal = calm || used ? 1 : Math.min(1, $('atlas').scrollTop / (innerHeight * .3)); flat += (goal - flat) * .09; if (Math.abs(goal - flat) < .002) flat = goal;
   const k = (1 - flat) * (innerWidth < 800 ? .55 : 1), x = mouse.seen ? pos.x / innerWidth - .5 : 0, y = mouse.seen ? pos.y / innerHeight - .5 : 0;
-  mac.style.transform = k ? `perspective(1500px) translateY(${k * -6}px) rotateX(${(17 - y * 9) * k}deg) rotateY(${(-19 + x * 14) * k}deg) rotateZ(${3 * k}deg) scale(${1 - .08 * k})` : ''; mac.classList.toggle('flat', !k);
+  mac.style.transform = k ? `perspective(${Math.max(1500, innerWidth * 1.15)}px) translateY(${k * -6}px) rotateX(${(17 - y * 9) * k}deg) rotateY(${(-19 + x * 14) * k}deg) rotateZ(${3 * k}deg) scale(${1 - .08 * k})` : ''; mac.classList.toggle('flat', !k);
 }
 // the wheel turns one notch for every damaged file that Atlas survives
 const wheel = $('mahoraga').firstElementChild, hurt = $('hurt'), hex = n => n.toString(16).padStart(2, '0'); let turns = 0;

@@ -41,10 +41,10 @@ function drop(d) {
   if (d.kind === 'write') { d.pipe.open = false; d.pipe.ends = clock() + LATE; ring(d.pipe.bells); tell({ closed: d.pipe.id }); }
   if (d.kind === 'read') { d.pipe.reader = false; ring(d.pipe.bells); }
 }
-async function read(d, max) {
+async function read(d, max, who) {
   if (d.kind === 'file') { if (d.f.dir) throw fail('EISDIR'); const part = d.f.data.slice(d.at, d.at + max); d.at += part.length; return part; }
   if (d.kind === 'tty') {
-    while (!tty.queue.length) { if (tty.end) { tty.end = false; return NONE; } await bell(tty.bells); }
+    while (!tty.queue.length) { if (tty.end) { tty.end = false; return NONE; } await bell(tty.bells); if (who?.over) return NONE; } // a stopped program leaves the keys to the shell
     return Uint8Array.from(tty.queue.splice(0, max));
   }
   if (d.kind !== 'read') return NONE;
@@ -85,7 +85,7 @@ function kit(me) {
     say: what => tell({ say: me.pid, what }), nap: ms => live(nap(ms)), wide: me.files[1].kind === 'tty',
     out: t => live(write(me.files[1], bytes(t))), err: t => live(write(me.files[2], bytes(`${me.name}: ${t}\n`))),
     async *parts(names) { // the files, or the input if there are none
-      if (!names.length) { for (let b; (b = await live(read(me.files[0], 32768))).length;) yield b; return; }
+      if (!names.length) { for (let b; (b = await live(read(me.files[0], 32768, me))).length;) yield b; return; }
       for (const n of names) { let f; try { f = find(n); if (f.dir) throw fail('EISDIR'); } catch (e) { it.bad = 1; await it.err(`${n}: ${e.code === 'EISDIR' ? 'Is a directory' : 'No such file or directory'}`); continue; } yield f.data; }
     },
     async *lines(names) {

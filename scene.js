@@ -98,24 +98,35 @@ addEventListener('pointermove',e=>{if(!mouse.seen){pos.x=e.clientX;pos.y=e.clien
 addEventListener('pointerdown',e=>{if(e.button||fired||e.target.closest('a'))return;mouse.x=e.clientX;mouse.y=e.clientY;if(!mouse.seen){pos.x=mouse.x;pos.y=mouse.y;mouse.seen=true}hold=1;B.add('held')});
 function release(){if(!hold||auto)return;hold=0;B.remove('held');if(charge>.08&&!fired){push=charge;wave=.001;shot=toQ(pos.x,pos.y)}} // let go early: only Red, it pushes
 addEventListener('pointerup',release);addEventListener('pointercancel',release);addEventListener('contextmenu',e=>{if(hold)e.preventDefault()});
-function fire(quiet){if(gl)Dust.end();const key=auto||calm;hold=0;auto=false;fired=true;shot=toQ(pos.x,pos.y);goalB=FULL;wave=.001;push=1;B.remove('held');B.add('fired');$('domain').scrollTop=0;if(calm||!gl)blast=FULL;lit=!quiet&&!calm;if(quiet)return;history.pushState(null,'','#projects');List.again();dispatchEvent(new CustomEvent('page',{detail:''}));if(key)$('leave').focus({preventScroll:true});say()}
+function fire(quiet){if(gl)Dust.end();const key=auto||calm||!gl;hold=0;auto=false;fired=true;shot=toQ(pos.x,pos.y);goalB=FULL;wave=.001;push=1;B.remove('held','leaving');B.add('fired');if(!gl)B.add('void');$('domain').scrollTop=0;if(calm||!gl)blast=FULL;lit=!quiet&&!calm;if(quiet)return;history.pushState(null,'','#projects');open='';leave();List.again();if(key)$('leave').focus({preventScroll:true});if(calm||!gl)lit=false;else say()} // the words need the white light behind them
 // one line lands on the empty void, then the cursor swallows it. a click skips it
 let late=[];function say(){const q=$('quote');late.forEach(clearTimeout);q.className='';q.innerHTML='<span class="row">Relax.</span><span class="late">You’re in my domain.</span>';B.add('saying');void q.offsetWidth;q.classList.add('play');
  late=[setTimeout(()=>{push=.6;wave=.001;shot=toQ(pos.x,pos.y)},calm?1e6:1740),setTimeout(hush,calm?2600:3300)]}
 function hush(){if(!B.contains('saying'))return;late.forEach(clearTimeout);const q=$('quote');q.style.transformOrigin=`${pos.x}px ${pos.y}px`;if(!calm)q.classList.add('gone');late=[setTimeout(()=>{B.remove('saying');q.className=''},calm?0:480)];lit=false}
 addEventListener('pointerdown',()=>{if(B.contains('saying')&&blast>2)hush()});
-function back(){if(!fired)return;late.forEach(clearTimeout);B.remove('saying');fired=false;goalB=0;shot=toQ(pos.x,pos.y);if(calm||!gl){blast=0;B.remove('fired')}$('enter').focus({preventScroll:true})}
+addEventListener('keydown',e=>{if(!B.contains('saying')||e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();e.stopPropagation();if(!e.repeat&&blast>2)hush()},true);
+function back(){if(!fired)return;late.forEach(clearTimeout);if(lit)B.add('leaving');B.remove('saying');fired=false;goalB=0;shot=toQ(pos.x,pos.y);document.title='Hemant Nagar';if(calm||!gl){blast=0;B.remove('fired');leave()}}
 $('enter').onclick=e=>{if(e.detail===0||e.pointerType==='touch'||calm){if(calm||!gl){fire();return}if(!mouse.seen){mouse.x=pos.x=vw*.5;mouse.y=pos.y=vh*.5;mouse.seen=true}auto=true;hold=1;B.add('held')}};
 // the address decides what is open: nothing = black hole, #projects = list, #atlas = that project
 const pages=[...projects.filter(p=>p.page).map(p=>p.page),'about'];let open='';
-function route(){const [to,part]=location.hash.slice(1).split('/'),was=open;open=pages.includes(to)?to:'';if(open&&open===was){Rail.go(part);return}
+// a computer can take the graphics away, for example after it slept. When they are back, the page loads again and draws everything new
+cv.addEventListener('webglcontextlost',e=>e.preventDefault());
+cv.addEventListener('webglcontextrestored',()=>{try{if(Date.now()-(sessionStorage.again||0)<2e4)return;sessionStorage.again=Date.now()}catch{return}
+ const writing=[...document.querySelectorAll('form :is(input:not([type=hidden],[type=checkbox]),textarea)')].some(f=>f.value.trim());if(writing)addEventListener('page',()=>location.reload(),{once:true});else location.reload()});
+// shows the open page and hides the others
+function place(){B.toggle('reading',!!open);for(const p of pages)$(p).hidden=p!==open;
+ document.title=open==='about'?'About Hemant Nagar':open?$(open+'-name').textContent+' by Hemant Nagar':'Hemant Nagar';for(const a of document.querySelectorAll('#bar nav a'))a.toggleAttribute('data-here',a.hash==='#'+(open==='about'?open:'projects')&&(!open||open==='about'));}
+function leave(){place();if(!fired){B.remove('leaving');if(!gl)B.remove('void');$('enter').focus({preventScroll:true})}dispatchEvent(new CustomEvent('page',{detail:''}))}
+let lower=false; // the list shows its background part
+function route(){const [to,part]=location.hash.slice(1).split('/'),was=open,up=lower&&fired&&!open&&to==='projects'&&!part;lower=to==='projects'&&!!part;open=pages.includes(to)?to:'';if(open&&open===was){Rail.go(part);return}
  if(!open&&to!=='projects'){back();return}const near=fired&&!was; // the page stays visible until the blast has closed over it
  if(!fired){if(!mouse.seen){mouse.x=pos.x=vw*.5;mouse.y=pos.y=vh*.5}fire(true)}else if(was!==open&&!calm){push=.5;wave=.001;shot=toQ(pos.x,pos.y)}
  if(B.contains('saying')){late.forEach(clearTimeout);B.remove('saying');$('quote').className='';lit=false}
- $('domain').style.transformOrigin=`${pos.x}px ${pos.y}px`;B.toggle('reading',!!open);for(const p of pages)$(p).hidden=p!==open;
- document.title=open==='about'?'About Hemant Nagar':open?$(open+'-name').textContent+' by Hemant Nagar':'Hemant Nagar';for(const a of document.querySelectorAll('#bar nav a'))a.toggleAttribute('data-here',a.hash==='#'+(open==='about'?open:'projects')&&(!open||open==='about'));if(open)Field.rest();else List.again();dispatchEvent(new CustomEvent('page',{detail:open}));if(part)document.fonts.ready.then(()=>setTimeout(()=>(open?Rail:List).go(part),near?0:60))}
+ $('domain').style.transformOrigin=`${pos.x}px ${pos.y}px`;place();if(open){$(open).scrollTop=0;Field.rest()}else List.again();dispatchEvent(new CustomEvent('page',{detail:open}));if(part)document.fonts.ready.then(()=>setTimeout(()=>(open?Rail:List).go(part),near?0:60));else if(up)List.up()}
 addEventListener('hashchange',route);addEventListener('popstate',()=>{if(!location.hash)route()});
 function home(){history.pushState(null,'',location.pathname);route()}
+// a link in the bar to the address that is already open: go there again
+$('bar').addEventListener('click',e=>{const a=e.target.closest('nav a');if(!a||a.id==='write'||!fired||a.hash!==location.hash||a.hash==='#projects')return;e.preventDefault();(open?Rail:List).go(a.hash.split('/')[1])});
 $('leave').onclick=e=>{e.preventDefault();home()};addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented||!fired)return;if(open)location.hash='projects';else home()});
 let lit=false,dark=0,dusk=false,deep=false,other=1;
 // lit: the white light of the blast is still there. dark goes from 0 to 1 when the cursor swallows it
@@ -124,7 +135,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000||.016),raw=now-last;la
  pos.vx=(mouse.x-pos.x)*(1-Math.exp(-dt*22));pos.vy=(mouse.y-pos.y)*(1-Math.exp(-dt*22));pos.x+=pos.vx;pos.y+=pos.vy;
  const sp=Math.min(1.3,Math.hypot(pos.vx,pos.vy)/26);core.style.transform=`translate(${pos.x}px,${pos.y}px) rotate(${Math.atan2(pos.vy,pos.vx)}rad) scale(${1+sp},${1/(1+sp*.7)}) scale(${1-charge*.9})`;
  charge=hold?Math.min(1,charge+dt/1.35):Math.max(0,charge-dt*(fired?9:3.2));if(hold&&charge===1)fire();
- blast+=(goalB-blast)*(1-Math.exp(-dt*(goalB?2.9:4.6)));if(goalB&&blast>FULL-.06)blast=FULL;if(!goalB&&blast<.02){if(blast&&!fired)B.remove('fired');blast=0}
+ blast+=(goalB-blast)*(1-Math.exp(-dt*(goalB?2.9:4.6)));if(goalB&&blast>FULL-.06)blast=FULL;if(!goalB&&blast<.02){if(blast&&!fired){B.remove('fired');leave()}blast=0}
  if(wave){wave+=dt*1.7;if(wave>2.6)wave=0}
  if(mouse.seen){const q=toQ(pos.x,pos.y);mq[0]=q[0];mq[1]=q[1]}
  const shake=charge*charge*7;cv.style.transform=shake>.1&&!calm?`translate(${(Math.random()-.5)*shake}px,${(Math.random()-.5)*shake}px) scale(1.012)`:'';

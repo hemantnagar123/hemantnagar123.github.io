@@ -13,7 +13,7 @@ function choose(i) {
   const c = clip = clips[i]; [...$('clips').children].forEach((b, k) => b.setAttribute('aria-pressed', k === i));
   const fill = (el, list) => { el.innerHTML = ''; return list.map(([w, at]) => { const s = document.createElement('span'); s.textContent = w; el.append(s, ' '); return { s, at, on: null }; }); };
   words = [...fill(hi, c.hindi), ...fill(en, c.english)];
-  $('said').textContent = c.meaning; $('before').textContent = c.before; $('after').textContent = c.after;
+  $('meant').textContent = c.meaning; $('before').textContent = c.before; $('after').textContent = c.after;
   when.max = c.length; t = calm ? c.length : 0; sound = null; measure();
   Field.voices(c.key).then(v => { if (clip === c) { sound = v; light(); } }).catch(() => {});
 }

@@ -27,7 +27,7 @@ function tube(p, x, w, h, n, on) {
   p.save(); p.clip(glass); f = p.createLinearGradient(cx - r, 0, cx + r, 0); f.addColorStop(0, 'rgba(255,255,255,.16)'); f.addColorStop(.09, 'rgba(255,255,255,.02)'); f.addColorStop(.17, 'rgba(255,255,255,.1)'); f.addColorStop(.24, 'rgba(255,255,255,0)'); f.addColorStop(.9, 'rgba(255,255,255,0)'); f.addColorStop(1, 'rgba(255,255,255,.12)'); p.fillStyle = f; p.fillRect(x, 0, w, h); p.restore();
   p.strokeStyle = 'rgba(255,255,255,.13)'; p.lineWidth = 1; p.stroke(glass); p.fillStyle = '#1a1a1e'; p.beginPath(); p.roundRect(cx - r - 3, foot - 1, r * 2 + 6, h * .09, 5); p.fill(); p.fillStyle = `rgba(255,110,40,${.35 * on})`; p.fillRect(cx - r, foot - 1, r * 2, 1.5);
 }
-function light() { const h = lamp.parentElement.clientHeight, [p, w] = sheet(lamp, h); tube.d = Math.min(devicePixelRatio || 1, 2); p.clearRect(0, 0, w, h); const one = Math.min((w - 26) / 4, h * .56), from = (w - one * 4) / 2; for (let i = 0; i < 4; i++) tube(p, from + i * one, one, h, digits[i], power[i]); }
+function light() { if (lamp.parentElement.clientWidth < 60) return; const h = lamp.parentElement.clientHeight, [p, w] = sheet(lamp, h); tube.d = Math.min(devicePixelRatio || 1, 2); p.clearRect(0, 0, w, h); const one = Math.min((w - 26) / 4, h * .56), from = (w - one * 4) / 2; for (let i = 0; i < 4; i++) tube(p, from + i * one, one, h, digits[i], power[i]); }
 function turn(to) { // the tubes run through wrong digits and settle from left to right
   if (to === year) return; const first = !year; year = to; if (first || calm) { digits = [...to]; light(); return; }
   const from = performance.now(); clearInterval(ticking);
